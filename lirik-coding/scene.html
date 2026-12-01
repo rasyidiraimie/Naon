@@ -1,0 +1,149 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#07080b}
+  #stage{position:absolute;inset:0;perspective:1400px;perspective-origin:50% 45%;overflow:hidden;
+    background:radial-gradient(ellipse at 40% 45%,#141019 0%,#0a0a0f 55%,#040406 100%)}
+  #world{position:absolute;left:0;top:0;transform-origin:0 0;transform-style:preserve-3d;
+    font-family:"JetBrains Mono",monospace;font-weight:600;font-size:64px;line-height:120px;white-space:pre;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+  .ln{position:absolute;left:0;height:120px;will-change:filter,opacity}
+  .num{position:absolute;left:-150px;width:110px;text-align:right;color:#3a3d4a;font-weight:400}
+  .cur{display:inline-block;width:8px;height:78px;vertical-align:-14px;margin-left:2px;border-radius:2px}
+  .chrome{position:absolute;left:-150px;font-family:"JetBrains Mono",monospace;font-weight:400;font-size:34px;color:#7c7f8c}
+  .tab{position:absolute;top:-330px;left:-150px;background:#1a1b22;border-top:3px solid #e8a33d;padding:14px 30px;color:#d6d6dc;font-size:36px;font-family:"JetBrains Mono",monospace}
+  .tab b{display:inline-block;width:26px;height:26px;background:#3178c6;margin-right:16px;vertical-align:-3px;border-radius:4px}
+  #vig{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 45% 45%,rgba(0,0,0,0) 35%,rgba(0,0,0,.55) 75%,rgba(0,0,0,.92) 100%)}
+  #grain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.035;mix-blend-mode:screen}
+  #mark{position:absolute;right:42px;bottom:60px;font:500 30px "JetBrains Mono",monospace;color:rgba(255,255,255,.35)}
+</style></head>
+<body>
+<div id="stage"><div id="world"></div><div id="vig"></div><canvas id="grain" width="270" height="480"></canvas></div>
+<script>
+// ---- Lyric/code timeline: [text segment, time it starts typing (s)] ----
+const LINES = [
+ [["dia",0.5],[".penuh(",0.84],["gaya, ",1.24],["semua",1.88],[".pun(",2.68],["nak",2.92],[".bayar))",3.12]],
+ [["memang",3.86],[".selalu(",4.2],["belanja)",4.6]],
+ [["mungkin(",5.62],["anak",5.74],[".orang",5.84],[".kaya)",5.94]],
+ [["kadang",7.3],[".kala(",8.08],["pabila => ",8.5],["dia",8.92],[".ke(",9.2],['"Singapura"))',9.6]],
+ [["tak",10.8],[".duduk(",11.2],["rumah",11.6],[".saudara); ",12.32],["dia",12.56],[".inginkan(",13.0],['"Shangrila")',13.24]],
+ [["bertemu",14.36],[".di(",15.08],["Facebook, ",15.3],["beberapa",15.84],[".hari",16.3],[".kemudian)",16.8]],
+ [["mungkin(",17.8],["gua",18.16],[".comel(",18.52],["kot))",19.0]],
+ [["ajak",19.56],[".ku",19.96],[".jumpanya(",20.2],["di",20.48],[".KL)",20.8],[" // ooh",21.8],[" KL",22.6]],
+ [["oh",23.9],[".lupa",24.68],[".bilang(",25.0],["gadis",25.56],[".ni = ",25.9],['"KL")',26.2]],
+ [["tak",27.64],[".cakap(",27.9],["kosong); ",28.2],["dia",29.0],[".memang(",29.48],["begini)",29.9]],
+ [["akhirnya",30.8],[".dapat",31.4],[".tahu(",31.8],["dia",32.1],[".punyai(",32.44],["lelaki))",33.08]],
+ [["lelakinya",34.3],[".pula",34.84],[".kan",35.72],[".bawa(",35.92],['"Mercedez")',36.32]],
+ [["apa",37.8],[".saja(",38.12],["dia",38.56],[".minta) => ",39.08],["dia",39.36],[".memberi()",39.84]],
+ [["aku",41.0],[".yang",41.8],[".patut(), ",42.0],["yang",43.64],[".patut()",44.0]],
+ [["memberikan(",45.84],["segala)",46.92]],
+ [["kerna(",48.0],["aku",48.6],[".mampu) && ",49.0],["ya",50.0],[".aku",50.3],[".mampu",50.6]],
+ [["melakukan(",52.12],["apa.apa",53.08],[".saja)",54.16]],
+ [["return [untuk",54.95],[".dia, ",55.7],["untuk",56.7],[".dia, ",57.08],["untuk",58.88],[".dia]",59.4]],
+];
+const PRE = ['import { gaya } from "./kl"', '', 'function diaPenuhGaya() {'];
+const POST_T = 60.0; // closing brace
+const INDENT = "  ";
+const CW = 38.4, LH = 120; // char width @64px JetBrains Mono, line height
+const KW = new Set(["function","return","const","import","from","if","let"]);
+const RED = new Set(["kosong","lelaki","Mercedez","segala","kot","yang"]);
+const C = {kw:"#c678dd",fn:"#ffcb6b",prop:"#7fdbff",id:"#82aaff",str:"#c3e88d",num:"#f78c6c",red:"#ff5370",pun:"#d4d4dc",com:"#6b7089",op:"#89ddff"};
+
+function tokenize(s){
+  const out=[]; let m; const re=/(\/\/.*$)|("[^"]*"?)|([A-Za-z_][A-Za-z0-9_]*)|(=>|&&|=)|(\s+)|(.)/g;
+  while((m=re.exec(s))){
+    const t=m[0]; let col=C.pun;
+    if(m[1]) col=C.com; else if(m[2]) col=C.str;
+    else if(m[3]){
+      const after=s.slice(re.lastIndex), before=s.slice(0,m.index);
+      if(KW.has(t)) col=C.kw;
+      else if(RED.has(t)) col=C.red;
+      else if(/^\s*\(/.test(after)) col=C.fn;
+      else if(/\.$/.test(before)) col=C.prop;
+      else if(/^[A-Z]/.test(t)) col=C.num;
+      else col=C.id;
+    } else if(m[4]) col=C.op;
+    out.push([t,col]);
+  }
+  return out;
+}
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+// precompute full lines and per-char timing
+const ALL=[]; // {full, times[], color tokens}
+PRE.forEach(s=>ALL.push({full:s,times:[...s].map(()=>-1),pre:true}));
+LINES.forEach((segs,li)=>{
+  let full=INDENT, times=[...INDENT].map(()=>segs[0][1]);
+  segs.forEach(([txt,t0],si)=>{
+    const next = si+1<segs.length ? segs[si+1][1] : t0+0.5;
+    const dur = Math.min(0.32, Math.max(0.06,(next-t0)*0.8));
+    [...txt].forEach((ch,k)=>{ full+=ch; times.push(t0+dur*k/Math.max(1,txt.length)); });
+  });
+  ALL.push({full,times,start:segs[0][1]});
+});
+ALL.push({full:"}",times:[POST_T],start:POST_T});
+ALL.forEach(L=>{
+  const toks=tokenize(L.full); L.cols=[]; toks.forEach(([t,c])=>{for(const _ of t)L.cols.push(c)});
+});
+
+const world=document.getElementById("world");
+// chrome (tab + breadcrumb)
+world.insertAdjacentHTML("beforeend",
+ `<div class="tab"><b></b>dia_penuh_gaya.tsx</div>
+  <div class="chrome" style="top:-200px">src &rsaquo; lagu &rsaquo; dia_penuh_gaya.tsx &rsaquo; <span style="color:#ff6b9d">ƒ diaPenuhGaya</span></div>
+  <div class="chrome" style="top:-140px;color:#4b4e5c">// ♪ lagu: Dia Penuh Gaya</div>`);
+const els=ALL.map((L,i)=>{
+  const d=document.createElement("div"); d.className="ln"; d.style.top=(i*LH)+"px";
+  world.appendChild(d); return d;
+});
+
+let cam=null;
+function activeIndex(t){
+  let a=PRE.length-1;
+  for(let i=PRE.length;i<ALL.length;i++) if(t>=ALL[i].start-0.05) a=i;
+  return a;
+}
+function render(t, dt){
+  const ai=activeIndex(t);
+  let curX=0;
+  els.forEach((el,i)=>{
+    const L=ALL[i]; let html=`<span class="num">${i+1}</span>`, n=0;
+    for(let k=0;k<L.full.length;k++){
+      const tc=L.times[k]; if(tc>t) break; n++;
+      const ch=L.full[k], col=L.cols[k];
+      const age = tc<0 ? 99 : t-tc;
+      const fresh = Math.max(0,1-age/0.6);
+      const glow = (i===ai? 22:8) + fresh*40;
+      const op = i===ai?1:0.9;
+      const sc = fresh>0 ? `display:inline-block;transform:translateY(${(-fresh*fresh*14).toFixed(1)}px) scale(${(1+fresh*0.25).toFixed(3)});` : "";
+      html+=`<span style="color:${col};opacity:${op};text-shadow:0 0 ${(glow*0.35).toFixed(0)}px ${col},0 0 ${glow.toFixed(0)}px ${col}${i===ai?'cc':'55'};${sc}">${esc(ch)}</span>`;
+    }
+    if(i===ai){
+      const blink = (Math.floor(t*2.2)%2===0) || (t-(L.times[Math.max(0,n-1)]||0))<0.5;
+      html+=`<span class="cur" style="background:${blink?'#ffe7a8':'transparent'};box-shadow:0 0 22px #ffcb6b"></span>`;
+      curX=n*CW;
+    }
+    el.innerHTML=html;
+    const d=Math.abs(i-ai);
+    el.style.filter = d===0?"none":`blur(${Math.min(9,1.6+d*1.7).toFixed(1)}px)`;
+    el.style.opacity = d===0?1:Math.max(0.12,0.75-d*0.14);
+    el.style.background = i===ai ? "linear-gradient(90deg,rgba(255,255,255,.035),rgba(255,255,255,.0))":"none";
+    el.style.width="3200px";
+  });
+  // camera target: active cursor at ~ (58%, 46%) of screen, but never scroll left of code start too much
+  const tx = Math.max(curX - 60, 260), ty = ai*LH;
+  const sway = Math.sin(t*0.37)*1, sway2=Math.cos(t*0.29);
+  const tgt={x:tx,y:ty,ry:-16+sway*5,rx:10+sway2*3,rz:-5+sway*2,s:1.42+0.07*Math.sin(t*0.21)};
+  if(!cam) cam={...tgt};
+  const k=1-Math.exp(-dt*5.5), ky=1-Math.exp(-dt*7);
+  cam.x+=(tgt.x-cam.x)*k; cam.y+=(tgt.y-cam.y)*ky;
+  for(const p of ["ry","rx","rz","s"]) cam[p]+=(tgt[p]-cam[p])*k;
+  world.style.transform =
+    `translate(470px,1040px) rotateY(${cam.ry}deg) rotateX(${cam.rx}deg) rotateZ(${cam.rz}deg) scale(${cam.s}) translate(${-cam.x}px,${-cam.y-60}px)`;
+  // grain
+  const g=document.getElementById("grain").getContext("2d"), im=g.createImageData(270,480);
+  let seed=(t*1000|0)+1; for(let p=0;p<im.data.length;p+=4){seed=(seed*16807)%2147483647;const v=seed&255;im.data[p]=im.data[p+1]=im.data[p+2]=v;im.data[p+3]=255;}
+  g.putImageData(im,0,0);
+}
+window.render=render;
+</script></body></html>
