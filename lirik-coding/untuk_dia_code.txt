@@ -1,0 +1,22 @@
+import { gaya } from "./kl"
+
+function untukDia() {
+  dia.penuh(gaya, semua.pun(nak.bayar))
+  memang.selalu(belanja)
+  mungkin(anak.orang.kaya)
+  kadang.kala(pabila => dia.ke("Singapura"))
+  tak.duduk(rumah.saudara); dia.inginkan("Shangrila")
+  bertemu.di(Facebook, beberapa.hari.kemudian)
+  mungkin(gua.comel(kot))
+  ajak.ku.jumpanya(di.KL) // ooh KL
+  oh.lupa.bilang(gadis.ni = "KL")
+  tak.cakap(kosong); dia.memang(begini)
+  akhirnya.dapat.tahu(dia.punyai(lelaki))
+  lelakinya.pula.kan.bawa("Mercedez")
+  apa.saja(dia.minta) => dia.memberi()
+  aku.yang.patut(), yang.patut()
+  memberikan(segala)
+  kerna(aku.mampu) && ya.aku.mampu
+  melakukan(apa.apa.saja)
+  return [untuk.dia, untuk.dia, untuk.dia]
+}
