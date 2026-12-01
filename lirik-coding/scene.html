@@ -45,7 +45,7 @@ const LINES = [
  [["melakukan(",52.12],["apa.apa",53.08],[".saja)",54.16]],
  [["return [untuk",54.95],[".dia, ",55.7],["untuk",56.7],[".dia, ",57.08],["untuk",58.88],[".dia]",59.4]],
 ];
-const PRE = ['import { gaya } from "./kl"', '', 'function diaPenuhGaya() {'];
+const PRE = ['import { gaya } from "./kl"', '', 'function untukDia() {'];
 const POST_T = 60.0; // closing brace
 const INDENT = "  ";
 const CW = 38.4, LH = 120; // char width @64px JetBrains Mono, line height
@@ -93,8 +93,8 @@ ALL.forEach(L=>{
 const world=document.getElementById("world");
 // chrome (tab + breadcrumb)
 world.insertAdjacentHTML("beforeend",
- `<div class="tab"><b></b>dia_penuh_gaya.tsx</div>
-  <div class="chrome" style="top:-200px">src &rsaquo; lagu &rsaquo; dia_penuh_gaya.tsx &rsaquo; <span style="color:#ff6b9d">ƒ diaPenuhGaya</span></div>
+ `<div class="tab"><b></b>untuk_dia.tsx</div>
+  <div class="chrome" style="top:-200px">src &rsaquo; lagu &rsaquo; untuk_dia.tsx &rsaquo; <span style="color:#ff6b9d">ƒ untukDia</span></div>
   <div class="chrome" style="top:-140px;color:#4b4e5c">// ♪ lagu: Dia Penuh Gaya</div>`);
 const els=ALL.map((L,i)=>{
   const d=document.createElement("div"); d.className="ln"; d.style.top=(i*LH)+"px";
