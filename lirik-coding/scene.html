@@ -12,13 +12,17 @@
   .chrome{position:absolute;left:-150px;font-family:"JetBrains Mono",monospace;font-weight:400;font-size:34px;color:#7c7f8c}
   .tab{position:absolute;top:-330px;left:-150px;background:#1a1b22;border-top:3px solid #e8a33d;padding:14px 30px;color:#d6d6dc;font-size:36px;font-family:"JetBrains Mono",monospace}
   .tab b{display:inline-block;width:26px;height:26px;background:#3178c6;margin-right:16px;vertical-align:-3px;border-radius:4px}
+  .refl{transform:scaleY(-1);transform-origin:50% 50%;opacity:.16;filter:blur(3px);
+    -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,1),rgba(0,0,0,0) 70%)}
+  .refl .num{display:none}
+  #bot{position:absolute;left:0;right:0;bottom:0;height:520px;pointer-events:none;background:linear-gradient(to bottom,rgba(4,4,6,0),rgba(4,4,6,.85) 55%,#040406)}
   #vig{position:absolute;inset:0;pointer-events:none;
     background:radial-gradient(ellipse at 45% 45%,rgba(0,0,0,0) 35%,rgba(0,0,0,.55) 75%,rgba(0,0,0,.92) 100%)}
   #grain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.035;mix-blend-mode:screen}
   #mark{position:absolute;right:42px;bottom:60px;font:500 30px "JetBrains Mono",monospace;color:rgba(255,255,255,.35)}
 </style></head>
 <body>
-<div id="stage"><div id="world"></div><div id="vig"></div><canvas id="grain" width="270" height="480"></canvas></div>
+<div id="stage"><div id="world"></div><div id="bot"></div><div id="vig"></div><canvas id="grain" width="270" height="480"></canvas></div>
 <script>
 // ---- Lyric/code timeline: [text segment, time it starts typing (s)] ----
 const LINES = [
@@ -98,6 +102,7 @@ const els=ALL.map((L,i)=>{
 });
 
 let cam=null;
+const refl=document.createElement("div"); refl.className="ln refl"; world.appendChild(refl);
 function activeIndex(t){
   let a=PRE.length-1;
   for(let i=PRE.length;i<ALL.length;i++) if(t>=ALL[i].start-0.05) a=i;
@@ -125,21 +130,38 @@ function render(t, dt){
     }
     el.innerHTML=html;
     const d=Math.abs(i-ai);
-    el.style.filter = d===0?"none":`blur(${Math.min(9,1.6+d*1.7).toFixed(1)}px)`;
-    el.style.opacity = d===0?1:Math.max(0.12,0.75-d*0.14);
+    el.style.filter = d===0?"none":`blur(${Math.min(7,0.6+d*1.3).toFixed(1)}px)`;
+    el.style.opacity = d===0?1:Math.max(0.15,0.85-d*0.13);
     el.style.background = i===ai ? "linear-gradient(90deg,rgba(255,255,255,.035),rgba(255,255,255,.0))":"none";
     el.style.width="3200px";
   });
-  // camera target: active cursor at ~ (58%, 46%) of screen, but never scroll left of code start too much
-  const tx = Math.max(curX - 60, 260), ty = ai*LH;
-  const sway = Math.sin(t*0.37)*1, sway2=Math.cos(t*0.29);
-  const tgt={x:tx,y:ty,ry:-16+sway*5,rx:10+sway2*3,rz:-5+sway*2,s:1.42+0.07*Math.sin(t*0.21)};
+  // camera: intro sweep (like sample) then near-flat close-up with gentle drift
+  const KF=[ // t, rz, ry, rx, s
+    [0.0,  9, -34, 12, 1.25],
+    [2.6,  1, -34, 10, 1.45],
+    [5.2, -9, -28,  8, 1.65],
+    [8.6, -3,  -9,  6, 1.95],
+  ];
+  let kf;
+  if(t>=KF[KF.length-1][0]) kf=KF[KF.length-1].slice(1);
+  else { let j=0; while(t>KF[j+1][0]) j++; const a=KF[j],b=KF[j+1]; let u=(t-a[0])/(b[0]-a[0]); u=u*u*(3-2*u);
+    kf=a.slice(1).map((v,q)=>v+(b[q+1]-v)*u); }
+  const dr = Math.min(1,Math.max(0,(t-7)/3)); // drift fades in after intro
+  const tx = Math.max(curX - 20, 300), ty = ai*LH;
+  const tgt={x:tx,y:ty,
+    rz:kf[0]+dr*(Math.sin(t*0.31)*1.6),
+    ry:kf[1]+dr*(Math.sin(t*0.23+1)*5),
+    rx:kf[2]+dr*(Math.cos(t*0.27)*2.5),
+    s:kf[3]+dr*(0.08*Math.sin(t*0.19))};
   if(!cam) cam={...tgt};
-  const k=1-Math.exp(-dt*5.5), ky=1-Math.exp(-dt*7);
+  const k=1-Math.exp(-dt*5.5), ky=1-Math.exp(-dt*7), kr=1-Math.exp(-dt*9);
   cam.x+=(tgt.x-cam.x)*k; cam.y+=(tgt.y-cam.y)*ky;
-  for(const p of ["ry","rx","rz","s"]) cam[p]+=(tgt[p]-cam[p])*k;
+  for(const p of ["ry","rx","rz","s"]) cam[p]+=(tgt[p]-cam[p])*kr;
   world.style.transform =
-    `translate(470px,1040px) rotateY(${cam.ry}deg) rotateX(${cam.rx}deg) rotateZ(${cam.rz}deg) scale(${cam.s}) translate(${-cam.x}px,${-cam.y-60}px)`;
+    `translate(560px,1290px) rotateY(${cam.ry}deg) rotateX(${cam.rx}deg) rotateZ(${cam.rz}deg) scale(${cam.s}) translate(${-cam.x}px,${-cam.y-60}px)`;
+  // reflection of the active line below it (as in the sample)
+  refl.innerHTML = els[ai].innerHTML.replace(/<span class="cur"[^>]*><\/span>/,"");
+  refl.style.top = ((ai+1)*LH + 6)+"px";
   // grain
   const g=document.getElementById("grain").getContext("2d"), im=g.createImageData(270,480);
   let seed=(t*1000|0)+1; for(let p=0;p<im.data.length;p+=4){seed=(seed*16807)%2147483647;const v=seed&255;im.data[p]=im.data[p+1]=im.data[p+2]=v;im.data[p+3]=255;}
