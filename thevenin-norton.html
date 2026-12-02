@@ -1,0 +1,370 @@
+<title>Litar Setara Thevenin Norton</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, precise like a lab bench
+   IDEA a schematic on an instrument panel: one circuit drawn large, stepped through like a worked tutorial
+   PICTURE the live circuit SVG: parts appear, sources die, test sources plug in, orange dots show current
+   COLOUR aluminium ground, black ink, orange current, blue voltage and test sources
+   TYPE Geist 600 display + Geist text, Geist Mono for working
+   LAYOUT laptop: title row with switches, board 62% left + step panel right; phone: title, board, panel */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f7f7f8,#1c1d20);--ink:light-dark(#111214,#ececee);--mute:light-dark(#585c63,#9ca0a8);--line:light-dark(#c6c9ce,#34373c);--grid:light-dark(#dfe1e5,#1f2124);--cur:light-dark(#ff4f00,#ff6a26);--volt:light-dark(#1f4fd8,#7ea4ff);--soft:light-dark(#fff1ea,#2a1c15)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:600;max-width:14em}
+header p{margin:8px 0 0;color:var(--mute);max-width:46em}
+.ctl{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{font:inherit;font-size:15px;border:0;background:none;color:var(--ink);padding:9px 14px;border-radius:7px;cursor:pointer;min-height:40px}
+.seg button:hover{background:var(--grid)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.nav button:focus-visible,.track button:focus-visible{outline:2px solid var(--cur);outline-offset:2px}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:start}
+.board{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.bhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.bhead b{font-weight:600}
+.bhead span{color:var(--mute);font-size:14px}
+.fig{position:relative;height:clamp(300px,34vw,400px);background-color:var(--panel);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 18px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.track{list-style:none;margin:0;padding:12px 18px 16px;display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line)}
+.track button{font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--mute);padding:6px 10px;border-radius:999px;cursor:pointer}
+.track button.done{color:var(--ink)}
+.track button[aria-current=step]{background:var(--cur);border-color:var(--cur);color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;position:sticky;top:12px}
+.stepno{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.panel h2{font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:4px 0 10px;font-weight:600}
+.panel p{margin:0 0 14px}
+.eq{list-style:none;margin:0 0 16px;padding:12px 14px;background:var(--bg);border-radius:10px;font:14.5px/1.7 "Geist Mono",ui-monospace,monospace}
+.eq:empty{display:none}
+.eq li{overflow-wrap:anywhere}
+.eq li.res{color:var(--cur);font-weight:500;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+sub{font-size:.72em;line-height:0}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.nav button:hover{border-color:var(--ink)}
+.nav button.go{background:var(--ink);color:var(--bg);border-color:var(--ink);margin-left:auto}
+.nav button:disabled{opacity:.4;cursor:default}
+#fin{margin:0 0 16px;display:grid;gap:12px}
+#fin[hidden]{display:none}
+#fin label{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+#fin label b{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--cur);height:28px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.read div{background:var(--bg);border-radius:9px;padding:8px 10px}
+.read small{display:block;color:var(--mute);font-size:13px}
+.read b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:14px;color:var(--mute);margin:0}
+svg text{font-family:Geist,system-ui,sans-serif;font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+svg .w{stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round}
+svg .sym{stroke:var(--ink);stroke-width:2;fill:var(--panel);stroke-linejoin:round}
+svg .sym .ar{fill:var(--ink);stroke:none}
+svg .test,svg .test .ar{stroke:var(--volt)}
+svg .sym.test .ar{fill:var(--volt)}
+svg text.vt,svg text.test{fill:var(--volt)}
+svg .ghost{opacity:.28;stroke-dasharray:5 5}
+svg text.ghost{stroke-dasharray:none}
+svg .sh{stroke:var(--volt);stroke-width:3.5;stroke-linecap:round}
+svg .open{stroke:var(--volt);stroke-width:2;stroke-dasharray:3 4}
+svg .term{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+svg .dot{fill:var(--ink)}
+svg text.tl{font-weight:600;font-size:15px}
+svg text.ln{font-weight:600}
+svg text.lv{fill:var(--mute)}
+svg text.sg{font-size:15px;font-weight:600;stroke:none}
+svg text.iv{fill:var(--cur);font-weight:600}
+svg .iva{stroke:var(--cur);stroke-width:2;fill:none}
+svg .ivh{fill:var(--cur)}
+svg text.pm{fill:var(--volt);font-weight:600}
+svg .flowbg{stroke:var(--cur);stroke-width:7;opacity:.14;fill:none;stroke-linejoin:round}
+svg .flow{stroke:var(--cur);stroke-width:4.5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.1 16;animation:run var(--d,.8s) linear infinite}
+@keyframes run{to{stroke-dashoffset:-16.1}}
+svg .in{animation:fade .6s ease-out both}
+@keyframes fade{from{opacity:0}}
+.sum h2{font-size:24px;margin:0 0 12px;font-weight:600;letter-spacing:-.01em}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--mute);font-size:14px}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--grid)}
+tbody tr.on{background:var(--soft)}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding:10px 8px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.read b{font-size:17px}.panel h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){svg .flow{animation:none;stroke-dasharray:none;opacity:.6}svg .in{animation:none}}
+</style>
+
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>Litar Setara Thevenin &amp; Norton</h1>
+      <p>Enam litar beranimasi yang diselesaikan langkah demi langkah: sumber bebas sahaja, campuran bebas dan bersandar, dan sumber bersandar sahaja.</p>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="tabs" role="group" aria-label="Jenis litar setara">
+        <button data-t="th">Thevenin</button><button data-t="nv">Norton</button>
+      </div>
+      <div class="seg" id="exs" role="group" aria-label="Contoh"></div>
+    </div>
+  </div>
+</header>
+
+<main class="band" style="padding-top:0">
+  <div class="wrap">
+    <section class="board">
+      <div class="bhead"><b id="bt"></b><span id="bs"></span></div>
+      <div class="fig" id="fig"><svg id="cv" role="img" aria-label="Rajah litar"></svg></div>
+      <div class="legend"><span><i style="background:var(--cur)"></i>Aliran arus (arah titik)</span><span><i style="background:var(--volt)"></i>Voltan, litar pintas/buka, sumber ujian</span><span>◇ sumber bersandar</span></div>
+      <ol class="track" id="tr"></ol>
+    </section>
+    <aside class="panel" aria-live="polite">
+      <div class="stepno" id="sn"></div>
+      <h2 id="st"></h2>
+      <p id="sx"></p>
+      <ul class="eq" id="se"></ul>
+      <div id="fin" hidden>
+        <div class="seg" id="form" role="group" aria-label="Bentuk litar setara"><button data-f="th">Bentuk Thevenin</button><button data-f="nv">Bentuk Norton</button></div>
+        <label for="rl"><span>Beban R<sub>L</sub></span> <b id="rlv"></b></label>
+        <input type="range" id="rl" min="0.5" max="20" step="0.5">
+        <div class="read"><div><small>Arus I<sub>L</sub></small><b id="oi"></b></div><div><small>Voltan V<sub>L</sub></small><b id="ov"></b></div><div><small>Kuasa P<sub>L</sub></small><b id="op"></b></div></div>
+        <p class="note" id="mp"></p>
+      </div>
+      <div class="nav"><button id="prev">Sebelum</button><button id="play">Main</button><button id="next" class="go">Seterusnya</button></div>
+    </aside>
+  </div>
+</main>
+
+<section class="band sum" style="padding-top:0">
+  <div class="wrap">
+    <h2>Ringkasan enam contoh</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Contoh</th><th>Jenis sumber</th><th>Cara cari R</th><th>V<sub>th</sub></th><th>R<sub>th</sub> = R<sub>N</sub></th><th>I<sub>N</sub></th></tr></thead><tbody id="tb"></tbody></table></div>
+  </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const sub=s=>s.replace(/_([A-Za-z0-9]+)/g,'<sub>$1</sub>');
+const ssub=s=>s.replace(/_([A-Za-z0-9]+)/g,'<tspan dy="4" font-size="0.75em">$1</tspan><tspan dy="-4"> </tspan>');
+const fmt=n=>String(Math.round(n*100)/100);
+const W=(a,b,cls)=>({t:'W',a,b,cls});
+
+function skel(o){
+  const c=[];
+  const put=(sp,a,b)=>{if(!sp)return;if(sp.t==='W'){c.push(W(a,b));return}const r=sp.dir==='down';c.push({...sp,a:r?b:a,b:r?a:b})};
+  put(o.left,[0,1],[0,0]);
+  put(o.top1||{t:'W'},[0,0],[1,0]);
+  put(o.sh1,[1,1],[1,0]);
+  put(o.top2||{t:'W'},[1,0],[2,0]);
+  put(o.sh2,[2,1],[2,0]);
+  c.push(W([2,0],[3,0]),W([0,1],[3,1]));
+  if(o.end){const g=o.end.cls==='ghost'?'ghost':'';c.push(W([3,0],[4,0],g),W([3,1],[4,1],g));put(o.end,[4,1],[4,0])}
+  const d=[[1,0],[1,1]];if(o.sh2)d.push([2,0],[2,1]);
+  d.forEach(p=>c.push({t:'dot',p}));
+  c.push({t:'term',p:[3,0],n:'a'},{t:'term',p:[3,1],n:'b'});
+  return c;
+}
+const RL=v=>({t:'R',name:'R_L',val:v+' Ω'});
+const GH={t:'R',name:'R_L',val:'dikeluarkan',cls:'ghost'};
+const SC=v=>({t:'short',name:'I_sc',val:v,cls:'test'});
+const TV={t:'V',name:'V_t',val:'1 V',cls:'test'};
+const TI={t:'I',name:'I_t',val:'1 A',cls:'test'};
+const KS={t:'short',name:'V_s',val:'pintas'};
+const VOC=v=>({t:'pm',a:[3,0],b:[3,1],dx:30,txt:['V_oc',v]});
+const IX={t:'arr',p:[.5,0],d:'r',dy:22,txt:'I_x'};
+const VX={t:'pm',a:[1,0],b:[1,1],dx:-28,txt:['V_x','']};
+
+const L0={title:'Litar asal',text:'Semua di sebelah kiri terminal a–b akan diganti dengan litar yang lebih ringkas. R_L ialah beban yang disambung pada a–b.'};
+const L1={title:'Tanggalkan beban',text:'Keluarkan R_L. Terminal a–b kini terbuka, dan semua pengiraan dibuat dengan melihat ke dalam terminal ini.'};
+
+// ---------- Thevenin ----------
+const t1={left:{t:'V',name:'V_s',val:'12 V'},top1:{t:'R',name:'R_1',val:'4 Ω'},sh1:{t:'R',name:'R_2',val:'6 Ω'},top2:{t:'R',name:'R_3',val:'2 Ω'}};
+const t2={left:{t:'V',name:'V_s',val:'12 V'},top1:{t:'R',name:'R_1',val:'6 Ω'},sh1:{t:'R',name:'R_2',val:'3 Ω'},top2:{t:'DV',name:'CCVS',val:'3I_x'}};
+const t3={left:{t:'DV',name:'CCVS',val:'2I_x'},top1:{t:'R',name:'R_3',val:'2 Ω'},sh1:{t:'R',name:'R_2',val:'4 Ω'},top2:{t:'R',name:'R_1',val:'2 Ω'}};
+const IXd={t:'arr',p:[1,.5],d:'d',dx:-26,txt:'I_x'};
+// ---------- Norton ----------
+const n1={left:{t:'I',name:'I_s',val:'4 A'},sh1:{t:'R',name:'R_1',val:'12 Ω'},top2:{t:'R',name:'R_2',val:'4 Ω'},sh2:{t:'R',name:'R_3',val:'16 Ω'}};
+const n2={left:{t:'V',name:'V_s',val:'20 V'},top1:{t:'R',name:'R_1',val:'4 Ω'},sh1:{t:'R',name:'R_2',val:'4 Ω'},top2:{t:'R',name:'R_3',val:'2 Ω'},sh2:{t:'DI',name:'VCCS',val:'0.25V_x'}};
+const n3={left:{t:'DI',name:'VCCS',val:'0.25V_x',dir:'down'},top1:{t:'R',name:'R_3',val:'2 Ω'},sh1:{t:'R',name:'R_2',val:'4 Ω'},top2:{t:'R',name:'R_1',val:'3 Ω'}};
+
+const EX=[
+{id:'t1',tab:'th',kind:'Sumber bebas sahaja',how:'Matikan sumber',Vth:7.2,Rth:4.4,RL:5,src:'V_s = 12 V, tiga perintang',steps:[
+ {...L0,c:skel({...t1,end:RL(5)}),f:[[[0,1],[0,0],[1,0]],[[1,0],[1,1]],[[1,0],[4,0],[4,1],[1,1]],[[1,1],[0,1]]]},
+ {...L1,c:skel({...t1,end:GH}),f:[[[0,1],[0,0],[1,0],[1,1],[0,1]]]},
+ {title:'Cari V_th (litar terbuka)',text:'Terminal terbuka, jadi tiada arus melalui R_3. Voltan a–b sama dengan voltan merentasi R_2: pembahagi voltan.',c:skel(t1),t:[VOC('7.2 V')],f:[[[0,1],[0,0],[1,0],[1,1],[0,1]]],eq:['I = V_s/(R_1 + R_2) = 12/(4 + 6) = 1.2 A','V_R2 = 1.2 × 6 = 7.2 V','I_R3 = 0, jadi V_ab = V_R2','!V_th = V_oc = 7.2 V']},
+ {title:'Cari R_th (matikan sumber)',text:'Sumber voltan bebas dimatikan dan menjadi litar pintas. Dari terminal a–b, R_1 selari dengan R_2, kemudian bersiri dengan R_3.',c:skel({...t1,left:KS}),eq:['R_1 ∥ R_2 = (4 × 6)/(4 + 6) = 2.4 Ω','R_th = 2.4 + R_3 = 2.4 + 2','!R_th = 4.4 Ω']}
+]},
+{id:'t2',tab:'th',kind:'Bebas + bersandar',how:'V_oc ÷ I_sc',Vth:8,Rth:1,RL:1,src:'V_s = 12 V, CCVS 3I_x',steps:[
+ {...L0,c:skel({...t2,end:RL(1)}),t:[IX],f:[[[0,1],[0,0],[1,0],[4,0],[4,1],[1,1]],[[1,1],[1,0]],[[1,1],[0,1]]]},
+ {...L1,c:skel({...t2,end:GH}),t:[IX],f:[[[0,1],[0,0],[1,0],[1,1],[0,1]]]},
+ {title:'Cari V_th (litar terbuka)',text:'Tiada arus melalui sumber bersandar kerana terminal terbuka, tetapi voltannya 3I_x masih wujud dan ditambah kepada V_A.',c:skel(t2),t:[IX,VOC('8 V')],f:[[[0,1],[0,0],[1,0],[1,1],[0,1]]],eq:['V_A = 12 × 3/(6 + 3) = 4 V','I_x = (12 − 4)/6 = 4/3 A','V_oc = V_A + 3I_x = 4 + 4','!V_th = 8 V']},
+ {title:'Cari I_sc (litar pintas)',text:'Sambung a–b dengan wayar. Sumber bersandar tidak boleh dimatikan, jadi kita cari arus litar pintas dan guna R_th = V_oc/I_sc.',c:skel({...t2,end:SC('8 A')}),t:[IX],f:[[[0,1],[0,0],[1,0],[4,0],[4,1],[1,1]],[[1,1],[1,0]],[[1,1],[0,1]]],eq:['KVL: V_A + 3I_x = 0 → V_A = −3I_x','I_x = (12 − V_A)/6 → 6I_x = 12 + 3I_x','I_x = 4 A, V_A = −12 V','I_R2 = −12/3 = −4 A (mengalir ke atas)','!I_sc = I_x − I_R2 = 4 + 4 = 8 A']},
+ {title:'Cari R_th',text:'Bahagikan V_oc dengan I_sc. Sebagai semakan, matikan V_s sahaja, biarkan sumber bersandar, dan kenakan sumber ujian V_t = 1 V.',c:skel({...t2,left:KS,end:TV}),t:[IX],f:[[[4,1],[4,0],[1,0]],[[1,0],[1,1]],[[1,0],[0,0],[0,1]],[[0,1],[4,1]]],eq:['R_th = V_oc/I_sc = 8/8 = 1 Ω','Semakan: V_t = 1 V → V_A = 2 V','I_x = −V_A/6 = −1/3 A, I_t = V_A/2 = 1 A','!R_th = V_t/I_t = 1 Ω']}
+]},
+{id:'t3',tab:'th',kind:'Bersandar sahaja',how:'Sumber ujian',Vth:0,Rth:4,RL:4,src:'CCVS 2I_x, tiada sumber bebas',steps:[
+ {...L0,text:'Tiada sumber bebas dalam litar ini. Tanpa sesuatu yang "menolak", semua arus dan voltan adalah sifar walaupun beban disambung.',c:skel({...t3,end:RL(4)}),t:[IXd]},
+ {...L1,c:skel({...t3,end:GH}),t:[IXd]},
+ {title:'Cari V_th',text:'Sumber bersandar hanya bertindak balas kepada arus atau voltan lain. Bila semuanya sifar, ia juga sifar.',c:skel(t3),t:[IXd,VOC('0 V')],eq:['I_x = 0 → 2I_x = 0','!V_th = V_oc = 0 V']},
+ {title:'Cari R_th (sumber ujian)',text:'Sumber bersandar tidak boleh dimatikan. Kenakan V_t = 1 V di a–b, kira arus I_t yang ditarik, dan R_th = V_t/I_t.',c:skel({...t3,end:TV}),t:[IXd],f:[[[4,1],[4,0],[1,0]],[[1,0],[1,1]],[[1,0],[0,0],[0,1]],[[0,1],[4,1]]],eq:['I_x = V_A/4','KCL di A: I_t = V_A/4 + (V_A − 2I_x)/2 = V_A/2','KVL: V_t = V_A + 2I_t = 2V_A → V_A = 0.5 V','I_t = 0.25 A','!R_th = 1/0.25 = 4 Ω']}
+]},
+{id:'n1',tab:'nv',kind:'Sumber bebas sahaja',how:'Matikan sumber',Vth:24,Rth:8,RL:8,src:'I_s = 4 A, tiga perintang',steps:[
+ {...L0,text:'Semua di sebelah kiri a–b akan diganti dengan satu sumber arus I_N selari dengan R_N. R_L ialah beban.',c:skel({...n1,end:RL(8)}),f:[[[0,1],[0,0],[1,0]],[[1,0],[1,1]],[[1,0],[2,0]],[[2,0],[2,1]],[[2,0],[4,0],[4,1],[2,1]],[[2,1],[0,1]]]},
+ {...L1,c:skel({...n1,end:GH}),f:[[[0,1],[0,0],[1,0]],[[1,0],[1,1]],[[1,0],[2,0],[2,1],[0,1]]]},
+ {title:'Cari I_N (litar pintas)',text:'Sambung a–b dengan wayar. R_3 kini dipintas, jadi arus sumber terbahagi antara R_1 dan cabang R_2.',c:skel({...n1,end:SC('3 A')}),f:[[[0,1],[0,0],[1,0]],[[1,0],[1,1]],[[1,0],[4,0],[4,1],[0,1]]],eq:['R_3 dipintas → arus R_3 = 0','I_sc = I_s × R_1/(R_1 + R_2)','= 4 × 12/(12 + 4)','!I_N = I_sc = 3 A']},
+ {title:'Cari R_N (matikan sumber)',text:'Sumber arus bebas dimatikan dan menjadi litar buka. R_1 bersiri dengan R_2, dan gabungan itu selari dengan R_3.',c:skel({...n1,left:{t:'open',name:'I_s',val:'buka'}}),eq:['R_1 + R_2 = 12 + 4 = 16 Ω','R_N = 16 ∥ 16 = (16 × 16)/32','!R_N = 8 Ω']}
+]},
+{id:'n2',tab:'nv',kind:'Bebas + bersandar',how:'V_oc ÷ I_sc',Vth:30,Rth:8,RL:8,src:'V_s = 20 V, VCCS 0.25V_x',steps:[
+ {...L0,text:'Sumber arus bersandar 0.25V_x dikawal oleh voltan V_x merentasi R_2. R_L ialah beban.',c:skel({...n2,end:RL(8)}),t:[VX],f:[[[0,1],[0,0],[1,0],[1,1]],[[2,1],[2,0]],[[2,0],[1,0]],[[2,0],[4,0],[4,1],[2,1]],[[2,1],[1,1],[0,1]]]},
+ {...L1,c:skel({...n2,end:GH}),t:[VX],f:[[[2,1],[2,0],[1,0],[1,1],[2,1]]]},
+ {title:'Cari I_N (litar pintas)',text:'Sambung a–b dengan wayar. Arus litar pintas ialah jumlah arus dari R_3 dan dari sumber bersandar.',c:skel({...n2,end:SC('3.75 A')}),t:[VX],f:[[[0,1],[0,0],[1,0]],[[1,0],[1,1]],[[1,0],[2,0]],[[2,1],[2,0]],[[2,0],[4,0],[4,1],[2,1]],[[2,1],[1,1],[0,1]]],eq:['V_a = 0 → I_R3 = V_x/2','KCL di A: (20 − V_x)/4 = V_x/4 + V_x/2','V_x = 5 V, I_R3 = 2.5 A','Sumber bersandar = 0.25 × 5 = 1.25 A','!I_N = I_sc = 2.5 + 1.25 = 3.75 A']},
+ {title:'Cari V_oc (litar terbuka)',text:'Kita perlukan V_oc untuk R_N. Dengan terminal terbuka, arus sumber bersandar terpaksa berpatah balik melalui R_3.',c:skel(n2),t:[VX,VOC('30 V')],f:[[[2,1],[2,0],[1,0],[1,1],[2,1]]],eq:['I_R3 (A→a) = −0.25V_x','KCL di A: (20 − V_x)/4 = V_x/4 − 0.25V_x','V_x = 20 V → arus R_1 = 0, I_R3 = −5 A','V_oc = V_x − 2·I_R3 = 20 + 10','!V_oc = 30 V']},
+ {title:'Cari R_N',text:'R_N = V_oc/I_sc. Semakan: matikan V_s sahaja dan suntik sumber ujian I_t = 1 A ke terminal a.',c:skel({...n2,left:KS,end:TI}),t:[VX],f:[[[4,1],[4,0],[2,0]],[[2,1],[2,0]],[[2,0],[1,0]],[[1,0],[1,1]],[[1,0],[0,0],[0,1]],[[0,1],[1,1],[2,1],[4,1]]],eq:['R_N = V_oc/I_sc = 30/3.75 = 8 Ω','Semakan: I_t = 0.25V_x → V_x = 4 V','V_t = V_x + 2(I_t + 0.25V_x) = 4 + 4 = 8 V','!R_N = V_t/I_t = 8 Ω']}
+]},
+{id:'n3',tab:'nv',kind:'Bersandar sahaja',how:'Sumber ujian',Vth:0,Rth:5,RL:5,src:'VCCS 0.25V_x, tiada sumber bebas',steps:[
+ {...L0,text:'Satu-satunya sumber ialah sumber arus bersandar 0.25V_x. Tanpa sumber bebas, semua arus sifar walaupun beban disambung.',c:skel({...n3,end:RL(5)}),t:[VX]},
+ {...L1,c:skel({...n3,end:GH}),t:[VX]},
+ {title:'Cari I_N (litar pintas)',text:'Sambung a–b dengan wayar. V_x = 0, jadi sumber bersandar memberi 0 A dan tiada arus mengalir dalam pintasan.',c:skel({...n3,end:SC('0 A')}),t:[VX],eq:['V_x = 0 → 0.25V_x = 0','!I_N = I_sc = 0 A']},
+ {title:'Cari R_N (sumber ujian)',text:'Suntik I_t = 1 A ke terminal a dan kira voltan V_t. R_3 bersiri dengan sumber arus, jadi ia tidak mengubah jawapan.',c:skel({...n3,end:TI}),t:[VX],f:[[[4,1],[4,0],[1,0]],[[1,0],[1,1]],[[1,0],[0,0],[0,1]],[[0,1],[4,1]]],eq:['KCL di A: I_t = V_x/4 + 0.25V_x = V_x/2','I_t = 1 A → V_x = 2 V','V_t = V_x + 3·I_t = 2 + 3 = 5 V','!R_N = V_t/I_t = 5 Ω']}
+]}
+];
+const NAMES={t1:'Thevenin 1',t2:'Thevenin 2',t3:'Thevenin 3',n1:'Norton 1',n2:'Norton 2',n3:'Norton 3'};
+
+let S={ex:0,step:0,form:'th',RL:5,timer:null};
+let prevKeys=new Set();
+const cur=()=>EX[S.ex];
+const steps=()=>[...cur().steps,{final:true}];
+
+function finalStep(e){
+  const In=e.Vth/e.Rth, IL=e.Vth/(e.Rth+S.RL);
+  const c=[],f=[];
+  const lab=S.form==='th';
+  if(lab){
+    c.push(e.Vth?{t:'V',name:'V_th',val:fmt(e.Vth)+' V',a:[0,1],b:[0,0]}:{t:'short',name:'V_th',val:'0 V',cls:'test',a:[0,1],b:[0,0]});
+    c.push({t:'R',name:'R_th',val:fmt(e.Rth)+' Ω',a:[0,0],b:[2,0]},W([2,0],[3,0]),W([0,1],[3,1]));
+    if(e.Vth)f.push([[0,1],[0,0],[4,0],[4,1],[0,1]]);
+  }else{
+    c.push(e.Vth?{t:'I',name:'I_N',val:fmt(In)+' A',a:[1,1],b:[1,0],side:-1}:{t:'open',name:'I_N',val:'0 A',a:[1,1],b:[1,0],side:-1});
+    c.push({t:'R',name:'R_N',val:fmt(e.Rth)+' Ω',a:[2,1],b:[2,0]},W([1,0],[3,0]),W([1,1],[3,1]),{t:'dot',p:[2,0]},{t:'dot',p:[2,1]});
+    if(e.Vth)f.push([[1,1],[1,0],[2,0]],[[2,0],[2,1]],[[2,0],[4,0],[4,1],[2,1]],[[2,1],[1,1]]);
+  }
+  c.push(W([3,0],[4,0]),W([3,1],[4,1]),{t:'R',name:'R_L',val:fmt(S.RL)+' Ω',a:[4,1],b:[4,0]});
+  c.push({t:'term',p:[3,0],n:'a'},{t:'term',p:[3,1],n:'b'});
+  const dur=e.Vth?Math.max(.35,1.6-1.25*IL/In):1;
+  const eq=lab?[`V_th = ${fmt(e.Vth)} V`,`R_th = ${fmt(e.Rth)} Ω`,`I_N = V_th/R_th = ${e.Vth?fmt(In):0} A`]:[`I_N = ${e.Vth?fmt(In):0} A`,`R_N = R_th = ${fmt(e.Rth)} Ω`,`V_th = I_N·R_N = ${fmt(e.Vth)} V`];
+  const text=e.Vth?(lab?'Semua di kiri a–b kini hanya V_th bersiri dengan R_th. Gerakkan R_L dan lihat arus beban berubah.':'Bentuk Norton: I_N selari dengan R_N. Penukaran sumber: I_N = V_th/R_th, dan R_N = R_th.'):'Tanpa sumber bebas, litar setara hanyalah satu perintang. Arus beban sentiasa sifar, berapa pun R_L.';
+  return {title:lab?'Litar setara Thevenin':'Litar setara Norton',text,c,f,dur,eq};
+}
+
+function render(anim){
+  const svg=$('#cv'),Wd=svg.clientWidth,Ht=svg.clientHeight;
+  if(!Wd)return;
+  const all=steps(),st=all[S.step],e=cur();
+  const d=st.final?finalStep(e):st;
+  const P=([c,r])=>[Wd*(.07+c*.215),Ht*(.17+r*.66)];
+  let leads='',syms='',top='',flows='';
+  const keys=new Set();
+  const inC=k=>{keys.add(k);return anim&&!prevKeys.has(k)?' in':''};
+  const T=(x,y,s,cls,anc)=>`<text x="${x}" y="${y}" class="${cls||''}" text-anchor="${anc||'middle'}">${ssub(s)}</text>`;
+  const line=(x1,y1,x2,y2,cls)=>`<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  for(const c of d.c){
+    const k=JSON.stringify(c),ic=inC(k);
+    if(c.t==='W'){const[a,b]=[P(c.a),P(c.b)];leads+=`<g class="${ic}">${line(a[0],a[1],b[0],b[1],'w '+(c.cls||''))}</g>`;continue}
+    if(c.t==='dot'){const[x,y]=P(c.p);top+=`<circle class="dot${ic}" cx="${x}" cy="${y}" r="3.5"/>`;continue}
+    if(c.t==='term'){const[x,y]=P(c.p);top+=`<circle class="term" cx="${x}" cy="${y}" r="5.5"/>`+T(x-12,y+(c.n==='a'?-10:22),c.n,'tl','end');continue}
+    const[ax,ay]=P(c.a),[bx,by]=P(c.b),dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,mx=(ax+bx)/2,my=(ay+by)/2;
+    const cls=c.cls||'',h={R:24,short:0,open:13}[c.t]??21,ang=Math.atan2(dy,dx)*180/Math.PI;
+    let s='',g='';
+    if(c.t==='short')s+=line(ax,ay,bx,by,'sh');
+    else{
+      s+=line(ax,ay,mx-ux*h,my-uy*h,'w '+cls)+line(mx+ux*h,my+uy*h,bx,by,'w '+cls);
+      if(c.t==='open')s+=line(mx-ux*h,my-uy*h,mx+ux*h,my+uy*h,'open')+`<circle class="term" cx="${mx-ux*h}" cy="${my-uy*h}" r="3.5"/><circle class="term" cx="${mx+ux*h}" cy="${my+uy*h}" r="3.5"/>`;
+    }
+    if(c.t==='R')g=`<polyline points="-24,0 -20,-8 -12,8 -4,-8 4,8 12,-8 20,8 24,0" style="fill:none"/>`;
+    if(c.t==='V'||c.t==='I')g=`<circle r="21"/>`;
+    if(c.t==='DV'||c.t==='DI')g=`<polygon points="-23,0 0,-23 23,0 0,23"/>`;
+    if(c.t==='I'||c.t==='DI')g+=`<line x1="-11" y1="0" x2="6" y2="0"/><polygon class="ar" points="12,0 3,-5.5 3,5.5"/>`;
+    if(g)s+=`<g class="sym ${cls}" transform="translate(${mx},${my}) rotate(${ang})">${g}</g>`;
+    if(c.t==='V'||c.t==='DV')s+=T(mx+ux*10,my+uy*10+5,'+','sg '+cls)+T(mx-ux*10,my-uy*10+5,'−','sg '+cls);
+    const base={R:12,short:6,open:8}[c.t]??25,tc=cls==='test'||c.t==='short'||c.t==='open'?'vt':cls;
+    if(Math.abs(ux)<.5){
+      const side=c.side??(mx>Wd*.85?-1:1),x=mx+side*(base+8),an=side>0?'start':'end';
+      s+=T(x,my-3,c.name,'ln '+tc,an)+(c.val?T(x,my+15,c.val,'lv '+tc,an):'');
+    }else{
+      s+=T(mx,my-base-22,c.name,'ln '+tc)+(c.val?T(mx,my-base-6,c.val,'lv '+tc):'');
+    }
+    syms+=`<g class="${ic}">${s}</g>`;
+  }
+  for(const p of d.f||[]){
+    const pts=p.map(q=>P(q).join(',')).join(' ');
+    flows+=`<polyline class="flowbg" points="${pts}"/><polyline class="flow" style="--d:${d.dur||.8}s" points="${pts}"/>`;
+  }
+  for(const t of d.t||[]){
+    const ic=inC(JSON.stringify(t));
+    if(t.t==='arr'){
+      const[x0,y0]=P(t.p),x=x0+(t.dx||0),y=y0+(t.dy||0),v={r:[1,0],l:[-1,0],u:[0,-1],d:[0,1]}[t.d];
+      top+=`<g class="${ic}">${line(x-v[0]*10,y-v[1]*10,x+v[0]*5,y+v[1]*5,'iva')}<polygon class="ivh" points="${x+v[0]*11},${y+v[1]*11} ${x+v[0]*3-v[1]*5},${y+v[1]*3+v[0]*5} ${x+v[0]*3+v[1]*5},${y+v[1]*3-v[0]*5}"/>`+(v[0]?T(x,y+20,t.txt,'iv'):T(x-12,y+5,t.txt,'iv','end'))+'</g>';
+    }
+    if(t.t==='pm'){
+      const[ax,ay]=P(t.a),[,by]=P(t.b),x=ax+t.dx,an=t.dx>0?'start':'end',tx=x+(t.dx>0?-6:6);
+      top+=`<g class="${ic}">`+T(x,ay+26,'+','pm sg')+T(x,by-14,'−','pm sg')+T(tx,(ay+by)/2-2,t.txt[0],'pm',an)+(t.txt[1]?T(tx,(ay+by)/2+16,t.txt[1],'pm',an):'')+'</g>';
+    }
+  }
+  svg.innerHTML=leads+flows+syms+top;
+  prevKeys=keys;
+  return d;
+}
+
+function update(anim=true){
+  const e=cur(),all=steps(),d=render(anim)||(all[S.step].final?finalStep(e):all[S.step]);
+  $('#bt').innerHTML=sub(`${NAMES[e.id]} · ${e.kind}`);
+  $('#bs').innerHTML=sub(e.src);
+  $('#sn').textContent=`Langkah ${S.step+1} / ${all.length}`;
+  $('#st').innerHTML=sub(d.title);
+  $('#sx').innerHTML=sub(d.text);
+  $('#se').innerHTML=(d.eq||[]).map(q=>q[0]==='!'?`<li class="res">${sub(q.slice(1))}</li>`:`<li>${sub(q)}</li>`).join('');
+  const fin=!!all[S.step].final;
+  $('#fin').hidden=!fin;
+  if(fin){
+    const IL=e.Vth/(e.Rth+S.RL);
+    $('#rl').value=S.RL;$('#rlv').textContent=fmt(S.RL)+' Ω';
+    $('#oi').textContent=fmt(IL)+' A';$('#ov').textContent=fmt(IL*S.RL)+' V';$('#op').textContent=fmt(IL*IL*S.RL)+' W';
+    $('#mp').innerHTML=e.Vth?sub(`Kuasa ke beban maksimum apabila R_L = R_th = ${fmt(e.Rth)} Ω, iaitu ${fmt(e.Vth*e.Vth/(4*e.Rth))} W.`):sub('Tiada sumber bebas, jadi tiada kuasa dihantar ke beban.');
+    document.querySelectorAll('#form button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.form));
+  }
+  $('#tr').innerHTML=all.map((s,i)=>`<li><button data-i="${i}" class="${i<S.step?'done':''}" ${i===S.step?'aria-current="step"':''}>${i+1}. ${sub(s.final?'Litar setara':s.title.replace(/ \(.*\)/,''))}</button></li>`).join('');
+  $('#prev').disabled=S.step===0;$('#next').disabled=S.step===all.length-1;
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===e.tab));
+  const list=EX.filter(x=>x.tab===e.tab);
+  $('#exs').innerHTML=list.map(x=>`<button data-x="${x.id}" aria-pressed="${x===e}">${x.kind}</button>`).join('');
+  document.querySelectorAll('#tb tr').forEach(r=>r.classList.toggle('on',r.dataset.x===e.id));
+}
+
+function pick(id){const i=EX.findIndex(x=>x.id===id);S.ex=i;S.step=0;S.form=EX[i].tab;S.RL=EX[i].RL;prevKeys=new Set();stop();update()}
+function go(n){const L=steps().length;S.step=Math.max(0,Math.min(L-1,n));update();if(S.step===L-1)stop()}
+function stop(){clearInterval(S.timer);S.timer=null;$('#play').textContent='Main'}
+function play(){if(S.timer){stop();return}if(S.step===steps().length-1)S.step=-1,prevKeys=new Set();$('#play').textContent='Jeda';go(S.step+1);S.timer=setInterval(()=>go(S.step+1),3800)}
+
+$('#tb').innerHTML=EX.map(e=>`<tr data-x="${e.id}"><td data-l="Contoh"><b>${NAMES[e.id]}</b></td><td data-l="Jenis sumber">${e.kind}</td><td data-l="Cara cari R">${sub(e.how)}</td><td class="n" data-l="V_th">${fmt(e.Vth)} V</td><td class="n" data-l="R_th = R_N">${fmt(e.Rth)} Ω</td><td class="n" data-l="I_N">${fmt(e.Vth/e.Rth)} A</td></tr>`).join('');
+document.querySelectorAll('#tb td[data-l]').forEach(td=>td.dataset.l=td.dataset.l.replace(/_/g,''));
+$('#tb').addEventListener('click',ev=>{const r=ev.target.closest('tr');if(r){pick(r.dataset.x);$('.board').scrollIntoView({behavior:'smooth',block:'start'})}});
+$('#tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const k=cur().kind;pick(EX.find(x=>x.tab===b.dataset.t&&x.kind===k).id)});
+$('#exs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)pick(b.dataset.x)});
+$('#tr').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){stop();go(+b.dataset.i)}});
+$('#prev').onclick=()=>{stop();go(S.step-1)};
+$('#next').onclick=()=>{stop();go(S.step+1)};
+$('#play').onclick=play;
+$('#form').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){S.form=b.dataset.f;update()}});
+$('#rl').addEventListener('input',ev=>{S.RL=+ev.target.value;update(false)});
+document.addEventListener('keydown',ev=>{if(ev.target.tagName==='INPUT')return;if(ev.key==='ArrowRight'){stop();go(S.step+1)}if(ev.key==='ArrowLeft'){stop();go(S.step-1)}});
+const ro=new ResizeObserver(()=>render(false));ro.observe($('#fig'));
+pick('t1');
+}
+</script>
