@@ -54,6 +54,17 @@ sub{font-size:.72em;line-height:0}
 .nav button:disabled{opacity:.4;cursor:default}
 #fin{margin:0 0 16px;display:grid;gap:12px}
 #fin[hidden]{display:none}
+#tsw{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+#tsw[hidden]{display:none}
+#tsw>span{font-size:14px;color:var(--mute)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.rules article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.rules h3{margin:0 0 8px;font-size:19px;font-weight:600}
+.rules ul{margin:0;padding-left:20px}
+.rules li{margin:0 0 6px}
+.rules .tip{margin:16px 0 0;padding:14px 18px;background:var(--soft);border-radius:12px}
+#bila h2{font-size:24px;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
+#bila>.wrap>p:not(.tip){margin:0 0 16px;color:var(--mute);max-width:48em}
 #fin label{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
 #fin label b{color:var(--ink);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--cur);height:28px}
@@ -144,6 +155,7 @@ tbody tr.on{background:var(--soft)}
       <div class="stepno" id="sn"></div>
       <h2 id="st"></h2>
       <p id="sx"></p>
+      <div id="tsw" hidden><span>Sumber ujian</span><div class="seg" role="group" aria-label="Jenis sumber ujian"><button data-s="V">V<sub>t</sub> = 1 V</button><button data-s="I">I<sub>t</sub> = 1 A</button></div></div>
       <ul class="eq" id="se"></ul>
       <div id="fin" hidden>
         <div class="seg" id="form" role="group" aria-label="Bentuk litar setara"><button data-f="th">Bentuk Thevenin</button><button data-f="nv">Bentuk Norton</button></div>
@@ -166,6 +178,25 @@ tbody tr.on{background:var(--soft)}
       <figure><svg class="wf" id="wf2" viewBox="0 0 560 280" role="img" aria-label="Litar pintas a ke b dengan arus 8 A"></svg><figcaption><b>Litar pintas a–b: cari I<sub>sc</sub></b>Wayar pintas menyatukan a dengan b, jadi kedua-duanya 0 V. Arus 8 A mengalir melaluinya tanpa susutan voltan (V = 8 × 0 = 0). Litar sudah berubah, jadi V<sub>A</sub> kini −12 V.</figcaption></figure>
       <figure><svg class="wf" id="wf3" viewBox="0 0 560 280" role="img" aria-label="Wayar merentasi sumber voltan, tidak dibenarkan"></svg><figcaption><b>Tidak dibenarkan</b>Wayar terus merentasi sumber voltan ideal. Sumber mahu beza 12 V antara + dan −, tetapi wayar memaksa beza 0 V. Kedua-duanya tidak boleh benar serentak.</figcaption></figure>
     </div>
+  </div>
+</section>
+
+<section class="band" id="bila" style="padding-top:0">
+  <div class="wrap">
+    <h2>Bila guna V<sub>t</sub> = 1 V, bila guna I<sub>t</sub> = 1 A?</h2>
+    <p>Kedua-duanya sentiasa memberi R yang sama kerana R = V<sub>t</sub>/I<sub>t</sub>. Pilih yang menjadikan algebra paling pendek. Dalam setiap langkah sumber ujian di atas, tekan suis V<sub>t</sub> / I<sub>t</sub> untuk lihat sendiri.</p>
+    <div class="rules">
+      <article><h3>Guna V<sub>t</sub> = 1 V bila voltan mudah diketahui</h3><ul>
+        <li>Terminal a disambung terus kepada cabang yang selari: arus setiap cabang terus jadi 1/R, kemudian dijumlahkan (Thevenin 6).</li>
+        <li>Pemboleh ubah kawalan ialah voltan pada terminal atau voltan yang selari dengannya.</li>
+        <li>Anda bercadang guna analisis mesh.</li></ul></article>
+      <article><h3>Guna I<sub>t</sub> = 1 A bila arus mudah diketahui</h3><ul>
+        <li>Dari terminal, arus melalui perintang yang bersiri: arusnya terus 1 A, kemudian susutan voltan dijumlahkan (Norton 3).</li>
+        <li>Pemboleh ubah kawalan ialah arus dalam elemen yang bersiri dengan terminal, jadi I<sub>x</sub> = I<sub>t</sub> terus.</li>
+        <li>Terminal terapung (a dan b bukan bumi): suntik dari b ke a, dan dapat dua KCL berasingan di A dan B (Norton 5, 6).</li>
+        <li>Anda bercadang guna analisis nod.</li></ul></article>
+    </div>
+    <p class="tip"><b>Petua cepat:</b> lihat apa yang terus bersambung pada terminal a. Kalau cabang selari, guna 1 V. Kalau perintang bersiri, guna 1 A. Walau yang mana pun, matikan sumber bebas dahulu dan biarkan sumber bersandar. I<sub>t</sub> ialah arus yang masuk ke terminal a.</p>
   </div>
 </section>
 
@@ -361,7 +392,21 @@ const EX=[
 ];
 const NAMES={t1:'Thevenin 1',t2:'Thevenin 2',t3:'Thevenin 3',t4:'Thevenin 4',t5:'Thevenin 5',t6:'Thevenin 6',n4:'Norton 4',n5:'Norton 5',n6:'Norton 6',n1:'Norton 1',n2:'Norton 2',n3:'Norton 3'};
 
-let S={ex:0,step:0,form:'th',RL:5,timer:null};
+let S={ex:0,step:0,form:'th',RL:5,timer:null,tsrc:null};
+const ALT={
+ t2:[4,'V','Bahagikan V_oc dengan I_sc. Semakan dengan sumber ujian I_t = 1 A (ditukar daripada 1 V): suntik arus ke a dan kira voltan V_t.',['R_th = V_oc/I_sc = 8/8 = 1 Ω','Semakan: I_t = 1 A → KCL di A: 1 = V_A/3 + V_A/6 → V_A = 2 V','I_x = −V_A/6 = −1/3 A','V_t = V_A + 3I_x = 2 − 1 = 1 V','!R_th = V_t/I_t = 1 Ω']],
+ t3:[3,'V','Suntik I_t = 1 A ke a dan kira voltan V_t yang terhasil. Jawapannya sama seperti guna 1 V.',['I_x = V_A/4','KCL di A: I_t = V_A/4 + (V_A − 2I_x)/2 = V_A/2','I_t = 1 A → V_A = 2 V','V_t = V_A + 2I_t = 2 + 2 = 4 V','!R_th = 4/1 = 4 Ω']],
+ t5:[4,'V','Semakan dengan I_t = 1 A: matikan V_s sahaja, suntik arus ke a, dan cari V_t dengan KCL di a.',['R_th = V_oc/I_sc = 12/4 = 3 Ω','Semakan: I_t = 1 A, V_a = V_t','I_x = −V_t/12 → 6I_x = −V_t/2','KCL di a: 1 = V_t/12 + (V_t + V_t/2)/6 = V_t/3','V_t = 3 V','!R_th = V_t/I_t = 3 Ω']],
+ t6:[3,'V','Suntik I_t = 1 A ke a. Arus terbahagi ke kiri dan ke kanan, jadi cari V_t yang menjadikan jumlahnya 1 A.',['Kiri: I_x = V_t/(R_1 + R_3) = V_t/8','Sumber bersandar = 4I_x = V_t/2','Kanan: (V_t − V_t/2)/4 = V_t/8','KCL: 1 = V_t/8 + V_t/8 → V_t = 4 V','!R_th = 4/1 = 4 Ω']],
+ n2:[4,'I','R_N = V_oc/I_sc. Semakan dengan V_t = 1 V di a (ditukar daripada 1 A): cari arus I_t yang ditarik.',['R_N = V_oc/I_sc = 30/3.75 = 8 Ω','Semakan: V_t = 1 V di a','KCL di A: (1 − V_x)/2 = V_x/4 + V_x/4 → V_x = 0.5 V','I_R3 = 0.25 A, sumber bersandar = 0.125 A','I_t = 0.25 − 0.125 = 0.125 A','!R_N = 1/0.125 = 8 Ω']],
+ n3:[3,'I','Kenakan V_t = 1 V. Arus dalam R_1 kini tidak diketahui terus, jadi ada satu langkah algebra tambahan.',['V_x = V_t − 3I_t = 1 − 3I_t','KCL di A: I_t = V_x/4 + 0.25V_x = V_x/2','I_t = (1 − 3I_t)/2 → I_t = 0.2 A','R_3 bersiri dengan sumber arus, jadi ia tidak mempengaruhi jawapan','!R_N = 1/0.2 = 5 Ω']],
+ n5:[4,'I','R_N = V_oc/I_sc. Semakan dengan V_t = 1 V antara a dan b: cari arus I_t.',['R_N = V_oc/I_sc = 20/2.5 = 8 Ω','Semakan: V_t = V_A − V_B = 1 V','Di A: I_t = V_x/4 + V_x/4 → V_x = 2I_t','Di B: I_t + V_B/4 + 0.25V_x = 0 → V_B = −6I_t','V_t = 2I_t + 6I_t = 8I_t → I_t = 0.125 A','!R_N = 1/0.125 = 8 Ω']],
+ n6:[3,'I','Kenakan V_t = 1 V antara a dan b, kemudian cari arus I_t.',['Di A: I_t = V_x/4 + V_x/4 → V_x = 2I_t','Di B: I_t + V_B/4 + 0.5V_x = 0 → V_B = −8I_t','V_t = V_A − V_B = 10I_t','V_t = 1 V → I_t = 0.1 A','!R_N = 1/0.1 = 10 Ω']]
+};
+for(const e of EX){const a=ALT[e.id];if(a){const st=e.steps[a[0]];st.test=a[1];st.alt={text:a[2],eq:a[3]}}}
+const SWAP=c=>c.name==='V_t'?{...c,t:'I',name:'I_t',val:'1 A'}:c.name==='I_t'?{...c,t:'V',name:'V_t',val:'1 V'}:c;
+function view(st){if(st.alt&&S.tsrc&&S.tsrc!==st.test)return{...st,text:st.alt.text,eq:st.alt.eq,c:st.c.map(SWAP)};return st}
+
 let prevKeys=new Set();
 const cur=()=>EX[S.ex];
 const steps=()=>[...cur().steps,{final:true}];
@@ -391,7 +436,7 @@ function render(anim){
   const svg=$('#cv'),Wd=svg.clientWidth,Ht=svg.clientHeight;
   if(!Wd)return;
   const all=steps(),st=all[S.step],e=cur();
-  const d=st.final?finalStep(e):st;
+  const d=st.final?finalStep(e):view(st);
   const P=([c,r])=>[Wd*(.07+c*.215),Ht*(.17+r*.66)];
   let leads='',syms='',top='',flows='';
   const keys=new Set();
@@ -452,7 +497,9 @@ function render(anim){
 }
 
 function update(anim=true){
-  const e=cur(),all=steps(),d=render(anim)||(all[S.step].final?finalStep(e):all[S.step]);
+  const e=cur(),all=steps(),d=render(anim)||(all[S.step].final?finalStep(e):view(all[S.step]));
+  const ts=all[S.step].alt;$('#tsw').hidden=!ts;
+  if(ts){const k=S.tsrc||all[S.step].test;document.querySelectorAll('#tsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k))}
   $('#bt').innerHTML=sub(`${NAMES[e.id]} · ${e.kind}`);
   $('#bs').innerHTML=sub(e.src);
   $('#sn').textContent=`Langkah ${S.step+1} / ${all.length}`;
@@ -477,7 +524,7 @@ function update(anim=true){
   document.querySelectorAll('#tb tr').forEach(r=>r.classList.toggle('on',r.dataset.x===e.id));
 }
 
-function pick(id){const i=EX.findIndex(x=>x.id===id);S.ex=i;S.step=0;S.form=EX[i].tab;S.RL=EX[i].RL;prevKeys=new Set();stop();update()}
+function pick(id){const i=EX.findIndex(x=>x.id===id);S.ex=i;S.tsrc=null;S.step=0;S.form=EX[i].tab;S.RL=EX[i].RL;prevKeys=new Set();stop();update()}
 function go(n){const L=steps().length;S.step=Math.max(0,Math.min(L-1,n));update();if(S.step===L-1)stop()}
 function stop(){clearInterval(S.timer);S.timer=null;$('#play').textContent='Main'}
 function play(){if(S.timer){stop();return}if(S.step===steps().length-1)S.step=-1,prevKeys=new Set();$('#play').textContent='Jeda';go(S.step+1);S.timer=setInterval(()=>go(S.step+1),3800)}
@@ -492,6 +539,7 @@ $('#tr').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)
 $('#prev').onclick=()=>{stop();go(S.step-1)};
 $('#next').onclick=()=>{stop();go(S.step+1)};
 $('#play').onclick=play;
+$('#tsw').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){stop();S.tsrc=b.dataset.s;update()}});
 $('#form').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){S.form=b.dataset.f;update()}});
 $('#rl').addEventListener('input',ev=>{S.RL=+ev.target.value;update(false)});
 document.addEventListener('keydown',ev=>{if(ev.target.tagName==='INPUT')return;if(ev.key==='ArrowRight'){stop();go(S.step+1)}if(ev.key==='ArrowLeft'){stop();go(S.step-1)}});
