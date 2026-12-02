@@ -82,6 +82,7 @@ svg text.sg{font-size:15px;font-weight:600;stroke:none}
 svg text.iv{fill:var(--cur);font-weight:600}
 svg .iva{stroke:var(--cur);stroke-width:2;fill:none}
 svg .ivh{fill:var(--cur)}
+svg .nodering{fill:none;stroke:var(--volt);stroke-width:2}
 svg text.pm{fill:var(--volt);font-weight:600}
 svg .flowbg{stroke:var(--cur);stroke-width:7;opacity:.14;fill:none;stroke-linejoin:round}
 svg .flow{stroke:var(--cur);stroke-width:4.5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.1 16;animation:run var(--d,.8s) linear infinite}
@@ -180,6 +181,7 @@ const TI={t:'I',name:'I_t',val:'1 A',cls:'test'};
 const KS={t:'short',name:'V_s',val:'pintas'};
 const VOC=v=>({t:'pm',a:[3,0],b:[3,1],dx:30,txt:['V_oc',v]});
 const IX={t:'arr',p:[.5,0],d:'r',dy:22,txt:'I_x'};
+const NA={t:'node',p:[1,0],txt:'A'};
 const VX={t:'pm',a:[1,0],b:[1,1],dx:-28,txt:['V_x','']};
 
 const L0={title:'Litar asal',text:'Semua di sebelah kiri terminal a–b akan diganti dengan litar yang lebih ringkas. R_L ialah beban yang disambung pada a–b.'};
@@ -202,14 +204,14 @@ const EX=[
  {title:'Cari V_th (litar terbuka)',text:'Terminal terbuka, jadi tiada arus melalui R_3. Voltan a–b sama dengan voltan merentasi R_2: pembahagi voltan.',c:skel(t1),t:[VOC('7.2 V')],f:[[[0,1],[0,0],[1,0],[1,1],[0,1]]],eq:['I = V_s/(R_1 + R_2) = 12/(4 + 6) = 1.2 A','V_R2 = 1.2 × 6 = 7.2 V','I_R3 = 0, jadi V_ab = V_R2','!V_th = V_oc = 7.2 V']},
  {title:'Cari R_th (matikan sumber)',text:'Sumber voltan bebas dimatikan dan menjadi litar pintas. Dari terminal a–b, R_1 selari dengan R_2, kemudian bersiri dengan R_3.',c:skel({...t1,left:KS}),eq:['R_1 ∥ R_2 = (4 × 6)/(4 + 6) = 2.4 Ω','R_th = 2.4 + R_3 = 2.4 + 2','!R_th = 4.4 Ω']}
 ]},
-{id:'t2',tab:'th',kind:'Bebas + bersandar',how:'V_oc ÷ I_sc',Vth:8,Rth:1,RL:1,src:'V_s = 12 V, CCVS 3I_x',steps:[
+{id:'t2',nodeA:true,tab:'th',kind:'Bebas + bersandar',how:'V_oc ÷ I_sc',Vth:8,Rth:1,RL:1,src:'V_s = 12 V, CCVS 3I_x',steps:[
  {...L0,c:skel({...t2,end:RL(1)}),t:[IX],f:[[[0,1],[0,0],[1,0],[4,0],[4,1],[1,1]],[[1,1],[1,0]],[[1,1],[0,1]]]},
  {...L1,c:skel({...t2,end:GH}),t:[IX],f:[[[0,1],[0,0],[1,0],[1,1],[0,1]]]},
- {title:'Cari V_th (litar terbuka)',text:'Tiada arus melalui sumber bersandar kerana terminal terbuka, tetapi voltannya 3I_x masih wujud dan ditambah kepada V_A.',c:skel(t2),t:[IX,VOC('8 V')],f:[[[0,1],[0,0],[1,0],[1,1],[0,1]]],eq:['V_A = 12 × 3/(6 + 3) = 4 V','I_x = (12 − 4)/6 = 4/3 A','V_oc = V_A + 3I_x = 4 + 4','!V_th = 8 V']},
+ {title:'Cari V_th (litar terbuka)',text:'Tiada arus melalui sumber bersandar kerana terminal terbuka, tetapi voltannya 3I_x masih wujud dan ditambah kepada V_A.',c:skel(t2),t:[IX,VOC('8 V')],f:[[[0,1],[0,0],[1,0],[1,1],[0,1]]],eq:['V_A = voltan nod A berbanding nod bawah (b)','V_A = 12 × 3/(6 + 3) = 4 V','I_x = (12 − 4)/6 = 4/3 A','V_oc = V_A + 3I_x = 4 + 4','!V_th = 8 V']},
  {title:'Cari I_sc (litar pintas)',text:'Sambung a–b dengan wayar. Sumber bersandar tidak boleh dimatikan, jadi kita cari arus litar pintas dan guna R_th = V_oc/I_sc.',c:skel({...t2,end:SC('8 A')}),t:[IX],f:[[[0,1],[0,0],[1,0],[4,0],[4,1],[1,1]],[[1,1],[1,0]],[[1,1],[0,1]]],eq:['KVL: V_A + 3I_x = 0 → V_A = −3I_x','I_x = (12 − V_A)/6 → 6I_x = 12 + 3I_x','I_x = 4 A, V_A = −12 V','I_R2 = −12/3 = −4 A (mengalir ke atas)','!I_sc = I_x − I_R2 = 4 + 4 = 8 A']},
  {title:'Cari R_th',text:'Bahagikan V_oc dengan I_sc. Sebagai semakan, matikan V_s sahaja, biarkan sumber bersandar, dan kenakan sumber ujian V_t = 1 V.',c:skel({...t2,left:KS,end:TV}),t:[IX],f:[[[4,1],[4,0],[1,0]],[[1,0],[1,1]],[[1,0],[0,0],[0,1]],[[0,1],[4,1]]],eq:['R_th = V_oc/I_sc = 8/8 = 1 Ω','Semakan: V_t = 1 V → V_A = 2 V','I_x = −V_A/6 = −1/3 A, I_t = V_A/2 = 1 A','!R_th = V_t/I_t = 1 Ω']}
 ]},
-{id:'t3',tab:'th',kind:'Bersandar sahaja',how:'Sumber ujian',Vth:0,Rth:4,RL:4,src:'CCVS 2I_x, tiada sumber bebas',steps:[
+{id:'t3',nodeA:true,tab:'th',kind:'Bersandar sahaja',how:'Sumber ujian',Vth:0,Rth:4,RL:4,src:'CCVS 2I_x, tiada sumber bebas',steps:[
  {...L0,text:'Tiada sumber bebas dalam litar ini. Tanpa sesuatu yang "menolak", semua arus dan voltan adalah sifar walaupun beban disambung.',c:skel({...t3,end:RL(4)}),t:[IXd]},
  {...L1,c:skel({...t3,end:GH}),t:[IXd]},
  {title:'Cari V_th',text:'Sumber bersandar hanya bertindak balas kepada arus atau voltan lain. Bila semuanya sifar, ia juga sifar.',c:skel(t3),t:[IXd,VOC('0 V')],eq:['I_x = 0 → 2I_x = 0','!V_th = V_oc = 0 V']},
@@ -221,14 +223,14 @@ const EX=[
  {title:'Cari I_N (litar pintas)',text:'Sambung a–b dengan wayar. R_3 kini dipintas, jadi arus sumber terbahagi antara R_1 dan cabang R_2.',c:skel({...n1,end:SC('3 A')}),f:[[[0,1],[0,0],[1,0]],[[1,0],[1,1]],[[1,0],[4,0],[4,1],[0,1]]],eq:['R_3 dipintas → arus R_3 = 0','I_sc = I_s × R_1/(R_1 + R_2)','= 4 × 12/(12 + 4)','!I_N = I_sc = 3 A']},
  {title:'Cari R_N (matikan sumber)',text:'Sumber arus bebas dimatikan dan menjadi litar buka. R_1 bersiri dengan R_2, dan gabungan itu selari dengan R_3.',c:skel({...n1,left:{t:'open',name:'I_s',val:'buka'}}),eq:['R_1 + R_2 = 12 + 4 = 16 Ω','R_N = 16 ∥ 16 = (16 × 16)/32','!R_N = 8 Ω']}
 ]},
-{id:'n2',tab:'nv',kind:'Bebas + bersandar',how:'V_oc ÷ I_sc',Vth:30,Rth:8,RL:8,src:'V_s = 20 V, VCCS 0.25V_x',steps:[
+{id:'n2',nodeA:true,tab:'nv',kind:'Bebas + bersandar',how:'V_oc ÷ I_sc',Vth:30,Rth:8,RL:8,src:'V_s = 20 V, VCCS 0.25V_x',steps:[
  {...L0,text:'Sumber arus bersandar 0.25V_x dikawal oleh voltan V_x merentasi R_2. R_L ialah beban.',c:skel({...n2,end:RL(8)}),t:[VX],f:[[[0,1],[0,0],[1,0],[1,1]],[[2,1],[2,0]],[[2,0],[1,0]],[[2,0],[4,0],[4,1],[2,1]],[[2,1],[1,1],[0,1]]]},
  {...L1,c:skel({...n2,end:GH}),t:[VX],f:[[[2,1],[2,0],[1,0],[1,1],[2,1]]]},
  {title:'Cari I_N (litar pintas)',text:'Sambung a–b dengan wayar. Arus litar pintas ialah jumlah arus dari R_3 dan dari sumber bersandar.',c:skel({...n2,end:SC('3.75 A')}),t:[VX],f:[[[0,1],[0,0],[1,0]],[[1,0],[1,1]],[[1,0],[2,0]],[[2,1],[2,0]],[[2,0],[4,0],[4,1],[2,1]],[[2,1],[1,1],[0,1]]],eq:['V_a = 0 → I_R3 = V_x/2','KCL di A: (20 − V_x)/4 = V_x/4 + V_x/2','V_x = 5 V, I_R3 = 2.5 A','Sumber bersandar = 0.25 × 5 = 1.25 A','!I_N = I_sc = 2.5 + 1.25 = 3.75 A']},
  {title:'Cari V_oc (litar terbuka)',text:'Kita perlukan V_oc untuk R_N. Dengan terminal terbuka, arus sumber bersandar terpaksa berpatah balik melalui R_3.',c:skel(n2),t:[VX,VOC('30 V')],f:[[[2,1],[2,0],[1,0],[1,1],[2,1]]],eq:['I_R3 (A→a) = −0.25V_x','KCL di A: (20 − V_x)/4 = V_x/4 − 0.25V_x','V_x = 20 V → arus R_1 = 0, I_R3 = −5 A','V_oc = V_x − 2·I_R3 = 20 + 10','!V_oc = 30 V']},
  {title:'Cari R_N',text:'R_N = V_oc/I_sc. Semakan: matikan V_s sahaja dan suntik sumber ujian I_t = 1 A ke terminal a.',c:skel({...n2,left:KS,end:TI}),t:[VX],f:[[[4,1],[4,0],[2,0]],[[2,1],[2,0]],[[2,0],[1,0]],[[1,0],[1,1]],[[1,0],[0,0],[0,1]],[[0,1],[1,1],[2,1],[4,1]]],eq:['R_N = V_oc/I_sc = 30/3.75 = 8 Ω','Semakan: I_t = 0.25V_x → V_x = 4 V','V_t = V_x + 2(I_t + 0.25V_x) = 4 + 4 = 8 V','!R_N = V_t/I_t = 8 Ω']}
 ]},
-{id:'n3',tab:'nv',kind:'Bersandar sahaja',how:'Sumber ujian',Vth:0,Rth:5,RL:5,src:'VCCS 0.25V_x, tiada sumber bebas',steps:[
+{id:'n3',nodeA:true,tab:'nv',kind:'Bersandar sahaja',how:'Sumber ujian',Vth:0,Rth:5,RL:5,src:'VCCS 0.25V_x, tiada sumber bebas',steps:[
  {...L0,text:'Satu-satunya sumber ialah sumber arus bersandar 0.25V_x. Tanpa sumber bebas, semua arus sifar walaupun beban disambung.',c:skel({...n3,end:RL(5)}),t:[VX]},
  {...L1,c:skel({...n3,end:GH}),t:[VX]},
  {title:'Cari I_N (litar pintas)',text:'Sambung a–b dengan wayar. V_x = 0, jadi sumber bersandar memberi 0 A dan tiada arus mengalir dalam pintasan.',c:skel({...n3,end:SC('0 A')}),t:[VX],eq:['V_x = 0 → 0.25V_x = 0','!I_N = I_sc = 0 A']},
@@ -306,11 +308,16 @@ function render(anim){
     const pts=p.map(q=>P(q).join(',')).join(' ');
     flows+=`<polyline class="flowbg" points="${pts}"/><polyline class="flow" style="--d:${d.dur||.8}s" points="${pts}"/>`;
   }
-  for(const t of d.t||[]){
+  const tags=[...(d.t||[]),...(!st.final&&e.nodeA?[NA]:[])];
+  for(const t of tags){
     const ic=inC(JSON.stringify(t));
     if(t.t==='arr'){
       const[x0,y0]=P(t.p),x=x0+(t.dx||0),y=y0+(t.dy||0),v={r:[1,0],l:[-1,0],u:[0,-1],d:[0,1]}[t.d];
       top+=`<g class="${ic}">${line(x-v[0]*10,y-v[1]*10,x+v[0]*5,y+v[1]*5,'iva')}<polygon class="ivh" points="${x+v[0]*11},${y+v[1]*11} ${x+v[0]*3-v[1]*5},${y+v[1]*3+v[0]*5} ${x+v[0]*3+v[1]*5},${y+v[1]*3-v[0]*5}"/>`+(v[0]?T(x,y+20,t.txt,'iv'):T(x-12,y+5,t.txt,'iv','end'))+'</g>';
+    }
+    if(t.t==='node'){
+      const[x,y]=P(t.p);
+      top+=`<g class="${ic}"><circle class="nodering" cx="${x}" cy="${y}" r="8"/>`+T(x,y-15,'A','pm')+T(x+12,y+24,'V_A','pm','start')+'</g>';
     }
     if(t.t==='pm'){
       const[ax,ay]=P(t.a),[,by]=P(t.b),x=ax+t.dx,an=t.dx>0?'start':'end',tx=x+(t.dx>0?-6:6);
