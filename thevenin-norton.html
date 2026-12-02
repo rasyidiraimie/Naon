@@ -98,6 +98,19 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 tbody tr{cursor:pointer}
 tbody tr:hover{background:var(--grid)}
 tbody tr.on{background:var(--soft)}
+#wayar{--n12:light-dark(#c2185b,#f06292);--n8:var(--volt);--n4:light-dark(#0b8a4a,#4cc38a);--n0:light-dark(#6b7078,#8d929a);--nm:light-dark(#8a5a00,#e0a83a);--bad:light-dark(#d32f2f,#ff6b6b)}
+#wayar h2{font-size:24px;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
+#wayar>.wrap>p{margin:0 0 16px;color:var(--mute);max-width:48em}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.wgrid figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.wgrid svg{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
+.wgrid figcaption{padding:14px 16px 16px;font-size:15px}
+.wgrid figcaption b{display:block;font-size:16px;margin-bottom:4px}
+.wf text{font-size:20px}
+.wf .nw{fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.wf .bd{fill:var(--panel);stroke-width:2}
+.wf text.bt{font-weight:600;stroke:none}
+.wf .x{stroke:var(--bad);stroke-width:5;stroke-linecap:round}
 @media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding:10px 8px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.read b{font-size:17px}.panel h2{font-size:22px}}
 @media(prefers-reduced-motion:reduce){svg .flow{animation:none;stroke-dasharray:none;opacity:.6}svg .in{animation:none}}
@@ -142,6 +155,18 @@ tbody tr.on{background:var(--soft)}
     </aside>
   </div>
 </main>
+
+<section class="band" id="wayar" style="padding-top:0">
+  <div class="wrap">
+    <h2>Wayar = satu nod, satu voltan</h2>
+    <p>Contoh daripada Thevenin 2. Setiap warna ialah satu nod: seluruh wayar yang sama warna berada pada voltan yang sama, jadi beza voltan dari hujung ke hujung wayar ialah 0. Voltan hanya berubah bila melintasi komponen.</p>
+    <div class="wgrid">
+      <figure><svg class="wf" id="wf1" viewBox="0 0 560 280" role="img" aria-label="Litar terbuka dengan wayar diwarnakan ikut voltan"></svg><figcaption><b>Litar terbuka: cari V<sub>oc</sub></b>Wayar hijau dari R<sub>1</sub> ke R<sub>2</sub> dan ke CCVS semuanya 4 V, bukan 0 V. R<sub>1</sub> menyusutkan 12 − 4 = 8 V, dan CCVS menambah 3I<sub>x</sub> = 4 V, jadi a = 8 V. Wayar bawah 0 V hanya kerana ia dipilih sebagai rujukan.</figcaption></figure>
+      <figure><svg class="wf" id="wf2" viewBox="0 0 560 280" role="img" aria-label="Litar pintas a ke b dengan arus 8 A"></svg><figcaption><b>Litar pintas a–b: cari I<sub>sc</sub></b>Wayar pintas menyatukan a dengan b, jadi kedua-duanya 0 V. Arus 8 A mengalir melaluinya tanpa susutan voltan (V = 8 × 0 = 0). Litar sudah berubah, jadi V<sub>A</sub> kini −12 V.</figcaption></figure>
+      <figure><svg class="wf" id="wf3" viewBox="0 0 560 280" role="img" aria-label="Wayar merentasi sumber voltan, tidak dibenarkan"></svg><figcaption><b>Tidak dibenarkan</b>Wayar terus merentasi sumber voltan ideal. Sumber mahu beza 12 V antara + dan −, tetapi wayar memaksa beza 0 V. Kedua-duanya tidak boleh benar serentak.</figcaption></figure>
+    </div>
+  </div>
+</section>
 
 <section class="band sum" style="padding-top:0">
   <div class="wrap">
@@ -371,6 +396,25 @@ $('#play').onclick=play;
 $('#form').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){S.form=b.dataset.f;update()}});
 $('#rl').addEventListener('input',ev=>{S.RL=+ev.target.value;update(false)});
 document.addEventListener('keydown',ev=>{if(ev.target.tagName==='INPUT')return;if(ev.key==='ArrowRight'){stop();go(S.step+1)}if(ev.key==='ArrowLeft'){stop();go(S.step-1)}});
+function wfig(o){
+  const seg=(pts,c)=>`<polyline class="nw" points="${pts}" style="stroke:var(${c})"/>`;
+  const bd=(x,y,t,c)=>{const w=t.length*11+20;return `<rect class="bd" x="${x-w/2}" y="${y-16}" width="${w}" height="32" rx="16" style="stroke:var(${c})"/><text class="bt" x="${x}" y="${y+6}" text-anchor="middle" style="fill:var(${c})">${t}</text>`};
+  const T=(x,y,t,cls,an)=>`<text x="${x}" y="${y}" class="${cls||''}" text-anchor="${an||'middle'}">${ssub(t)}</text>`;
+  let s=seg('60,119 60,60 106,60','--n12')+seg('154,60 200,60 247,60','--n4')+seg('200,60 200,116',o.cA)+seg('154,60 200,60 247,60',o.cA);
+  s+=o.short?seg('293,60 440,60 440,220','--n0'):seg('293,60 440,60','--n8');
+  s+=seg('60,161 60,220 440,220','--n0')+seg('200,164 200,220','--n0');
+  if(o.short)s+=`<polyline class="flow" points="300,60 440,60 440,220 60,220"/>`;
+  s+=`<g class="sym"><polyline points="106,60 110,52 118,68 126,52 134,68 142,52 150,68 154,60" style="fill:none"/><polyline points="200,116 192,120 208,128 192,136 208,144 192,152 208,160 200,164" style="fill:none"/><circle cx="60" cy="140" r="21"/><polygon points="247,60 270,37 293,60 270,83"/></g>`;
+  s+=T(60,135,'+','sg')+T(60,155,'−','sg')+T(262,66,'−','sg')+T(280,66,'+','sg');
+  s+=`<circle class="term" cx="440" cy="60" r="6"/><circle class="term" cx="440" cy="220" r="6"/>`+T(424,46,'a','tl')+T(424,250,'b','tl');
+  s+=T(130,40,'R_1 6 Ω','ln')+T(270,24,'CCVS 3I_x','ln')+T(216,146,'R_2 3 Ω','ln','start')+T(90,146,'12 V','ln','start');
+  s+=bd(60,30,'12 V','--n12')+bd(200,96,o.vA,o.cA)+bd(320,262,'0 V','--n0');
+  s+=o.short?bd(490,140,'0 V','--n0')+T(470,190,'8 A','iv','start'):bd(370,30,'8 V','--n8');
+  return s;
+}
+$('#wf1').innerHTML=wfig({cA:'--n4',vA:'4 V'});
+$('#wf2').innerHTML=wfig({cA:'--nm',vA:'−12 V',short:true});
+$('#wf3').innerHTML=`<polyline class="nw" points="280,119 280,50 430,50 430,230 280,230 280,161" style="stroke:var(--n0)"/><g class="sym"><circle cx="280" cy="140" r="21"/></g><text x="280" y="135" class="sg" text-anchor="middle">+</text><text x="280" y="155" class="sg" text-anchor="middle">−</text><text x="250" y="146" class="ln" text-anchor="end">12 V</text><line class="x" x1="414" y1="124" x2="446" y2="156"/><line class="x" x1="446" y1="124" x2="414" y2="156"/><text x="250" y="200" class="ln" text-anchor="end" style="fill:var(--bad)">sumber: 12 V</text><text x="430" y="32" class="ln" text-anchor="middle" style="fill:var(--bad)">wayar: 0 V</text>`;
 const ro=new ResizeObserver(()=>render(false));ro.observe($('#fig'));
 pick('t1');
 }
