@@ -120,12 +120,13 @@ tbody tr.on{background:var(--soft)}
   <div class="wrap">
     <div>
       <h1>Litar Setara Thevenin &amp; Norton</h1>
-      <p>Lapan litar beranimasi yang diselesaikan langkah demi langkah: sumber bebas sahaja, campuran bebas dan bersandar, sumber bersandar sahaja, dan beban di tengah litar.</p>
+      <p>Dua belas litar beranimasi yang diselesaikan langkah demi langkah. Setiap satu daripada tiga jenis sumber (bebas sahaja, bebas + bersandar, bersandar sahaja) ada dua versi: beban di hujung dan beban di tengah litar.</p>
     </div>
     <div class="ctl">
       <div class="seg" id="tabs" role="group" aria-label="Jenis litar setara">
         <button data-t="th">Thevenin</button><button data-t="nv">Norton</button>
       </div>
+      <div class="seg" id="pos" role="group" aria-label="Kedudukan beban"><button data-p="end">Beban di hujung</button><button data-p="mid">Beban di tengah</button></div>
       <div class="seg" id="exs" role="group" aria-label="Contoh"></div>
     </div>
   </div>
@@ -170,8 +171,8 @@ tbody tr.on{background:var(--soft)}
 
 <section class="band sum" style="padding-top:0">
   <div class="wrap">
-    <h2>Ringkasan lapan contoh</h2>
-    <div class="scroll"><table class="stack"><thead><tr><th>Contoh</th><th>Jenis sumber</th><th>Cara cari R</th><th>V<sub>th</sub></th><th>R<sub>th</sub> = R<sub>N</sub></th><th>I<sub>N</sub></th></tr></thead><tbody id="tb"></tbody></table></div>
+    <h2>Ringkasan dua belas contoh</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Contoh</th><th>Jenis sumber</th><th>Beban</th><th>Cara cari R</th><th>V<sub>th</sub></th><th>R<sub>th</sub> = R<sub>N</sub></th><th>I<sub>N</sub></th></tr></thead><tbody id="tb"></tbody></table></div>
   </div>
 </section>
 
@@ -229,7 +230,42 @@ function n4c(m){
   }
   return c;
 }
-const NA={t:'node',p:[1,0],txt:'A'};
+function mk(){const c=[];c.put=(sp,a,b)=>{if(!sp)return;if(sp.t==='W'){c.push(W(a,b));return}const r=sp.dir==='down';c.push({...sp,a:r?b:a,b:r?a:b})};return c}
+function tm(o,load){
+  const c=mk();
+  c.put(o.left,[0,1],[0,0]);c.put(o.top1,[0,0],[2,0]);c.put(o.top2,[2,0],[4,0]);c.put(o.right,[4,1],[4,0]);c.push(W([0,1],[4,1]));
+  if(load==='RL')c.push({t:'R',name:'R_L',val:o.rl+' Ω',a:[2,1],b:[2,0]});
+  else{
+    if(load==='ghost')c.push({...GH,a:[2,1],b:[2,0]});
+    c.push(W([2,0],[2,.25]),W([2,1],[2,.75]));
+    if(load==='short')c.push({t:'short',name:'I_sc',val:o.isc,cls:'test',a:[2,.25],b:[2,.75]});
+    if(load==='test')c.push({...TV,a:[2,.75],b:[2,.25]});
+    c.push({t:'term',p:[2,.25],n:'a'},{t:'term',p:[2,.75],n:'b'});
+  }
+  c.push({t:'dot',p:[2,0]},{t:'dot',p:[2,1]});
+  return [...c];
+}
+function mt(o,load){
+  const c=mk();
+  c.put(o.left,[0,1],[0,0]);c.put(o.top1||{t:'W'},[0,0],[1,0]);c.put(o.sh1,[1,1],[1,0]);c.put(o.sh3,[3,1],[3,0]);c.put(o.sh4,[4,1],[4,0]);
+  c.push(W([3,0],[4,0]),W([0,1],[4,1]),{t:'dot',p:[1,0]},{t:'dot',p:[1,1]},{t:'dot',p:[3,0]},{t:'dot',p:[3,1]});
+  if(load==='RL')c.push({t:'R',name:'R_L',val:o.rl+' Ω',a:[1,0],b:[3,0]});
+  else{
+    if(load==='ghost')c.push({...GH,a:[1,0],b:[3,0]});
+    c.push(W([1,0],[1.6,0]),W([3,0],[2.4,0]));
+    if(load==='short')c.push({t:'short',name:'I_sc',val:o.isc,cls:'test',a:[1.6,0],b:[2.4,0]});
+    if(load==='test')c.push({...TI,a:[2.4,0],b:[1.6,0]});
+    c.push({t:'term',p:[1.6,0],n:'a',mid:1},{t:'term',p:[2.4,0],n:'b',mid:1});
+  }
+  return [...c];
+}
+const T5S={left:{t:'V',name:'V_s',val:'24 V'},top1:{t:'R',name:'R_1',val:'12 Ω'},top2:{t:'R',name:'R_2',val:'6 Ω'},right:{t:'DV',name:'CCVS',val:'6I_x'},rl:3,isc:'4 A'};
+const T6S={left:{t:'R',name:'R_3',val:'4 Ω'},top1:{t:'R',name:'R_1',val:'4 Ω'},top2:{t:'R',name:'R_2',val:'4 Ω'},right:{t:'DV',name:'CCVS',val:'4I_x'},rl:4};
+const N5S={left:{t:'V',name:'V_s',val:'20 V'},top1:{t:'R',name:'R_1',val:'4 Ω'},sh1:{t:'R',name:'R_2',val:'4 Ω'},sh3:{t:'R',name:'R_3',val:'4 Ω',side:-1},sh4:{t:'DI',name:'VCCS',val:'0.25V_x',dir:'down'},rl:8,isc:'2.5 A'};
+const N6S={left:{t:'R',name:'R_1',val:'4 Ω'},sh1:{t:'R',name:'R_2',val:'4 Ω'},sh3:{t:'R',name:'R_3',val:'4 Ω',side:-1},sh4:{t:'DI',name:'VCCS',val:'0.5V_x',dir:'down'},rl:10,isc:'0 A'};
+const IXm={t:'arr',p:[1,0],d:'r',dy:22,txt:'I_x'},IXl={t:'arr',p:[1,0],d:'l',dy:22,txt:'I_x'};
+const ND=(p,txt)=>({t:'node',p,txt});
+const NA=ND([1,0],'A');
 const VX={t:'pm',a:[1,0],b:[1,1],dx:-28,txt:['V_x','']};
 
 const L0={title:'Litar asal',text:'Semua di sebelah kiri terminal a–b akan diganti dengan litar yang lebih ringkas. R_L ialah beban yang disambung pada a–b.'};
@@ -265,11 +301,24 @@ const EX=[
  {title:'Cari V_th',text:'Sumber bersandar hanya bertindak balas kepada arus atau voltan lain. Bila semuanya sifar, ia juga sifar.',c:skel(t3),t:[IXd,VOC('0 V')],eq:['I_x = 0 → 2I_x = 0','!V_th = V_oc = 0 V']},
  {title:'Cari R_th (sumber ujian)',text:'Sumber bersandar tidak boleh dimatikan. Kenakan V_t = 1 V di a–b, kira arus I_t yang ditarik, dan R_th = V_t/I_t.',c:skel({...t3,end:TV}),t:[IXd],f:[[[4,1],[4,0],[1,0]],[[1,0],[1,1]],[[1,0],[0,0],[0,1]],[[0,1],[4,1]]],eq:['I_x = V_A/4','KCL di A: I_t = V_A/4 + (V_A − 2I_x)/2 = V_A/2','KVL: V_t = V_A + 2I_t = 2V_A → V_A = 0.5 V','I_t = 0.25 A','!R_th = 1/0.25 = 4 Ω']}
 ]},
-{id:'t4',tab:'th',mid:true,kind:'Beban di tengah',how:'Matikan sumber',Vth:16,Rth:4,RL:4,src:'V_s1 = 24 V kiri, V_s2 = 12 V kanan',steps:[
+{id:'t4',tab:'th',mid:true,kind:'Sumber bebas sahaja',how:'Matikan sumber',Vth:16,Rth:4,RL:4,src:'V_s1 = 24 V kiri, V_s2 = 12 V kanan',steps:[
  {title:'Litar asal',text:'Kali ini R_L berada di tengah, dengan sumber di kiri dan di kanan. Kita tetap boleh gantikan "semua yang lain" dengan litar setara.',c:t4c({load:'RL'}),f:[[[0,1],[0,0],[2,0]],[[4,1],[4,0],[2,0]],[[2,0],[2,1]],[[2,1],[0,1]],[[2,1],[4,1]]]},
  {title:'Tanggalkan beban',text:'Keluarkan R_L. Terminal a–b ialah tempat R_L tadi, walaupun di tengah. Bahagian kiri dan kanan kedua-duanya kini dikira sebagai "litar selebihnya".',c:t4c({load:'ghost'}),f:[[[0,1],[0,0],[4,0],[4,1],[0,1]]]},
  {title:'Cari V_th (litar terbuka)',text:'Tiada arus ke terminal a. Arus mengalir dari V_s1 melalui R_1 dan R_2 ke V_s2. Guna KCL di nod a.',c:t4c({load:'open'}),t:[{t:'pm',a:[2,.25],b:[2,.75],dx:30,txt:['V_oc','16 V']}],f:[[[0,1],[0,0],[4,0],[4,1],[0,1]]],eq:['KCL di a: (24 − V_a)/12 + (12 − V_a)/6 = 0','24 − V_a + 24 − 2V_a = 0 → V_a = 16 V','Arus kiri ke kanan = (24 − 16)/12 = 2/3 A','!V_th = V_a = 16 V']},
  {title:'Cari R_th (matikan sumber)',text:'Kedua-dua sumber voltan menjadi litar pintas. Dari a, R_1 turun ke bumi di kiri dan R_2 turun ke bumi di kanan, jadi kedua-duanya selari.',c:t4c({load:'open',kill:true}),eq:['V_s1 → pintas, V_s2 → pintas','R_1 dan R_2 sama-sama dari a ke b','R_th = R_1 ∥ R_2 = (12 × 6)/(12 + 6)','!R_th = 4 Ω']}
+]},
+{id:'t5',tab:'th',mid:true,kind:'Bebas + bersandar',how:'V_oc ÷ I_sc',Vth:12,Rth:3,RL:3,src:'V_s = 24 V kiri, CCVS 6I_x kanan',steps:[
+ {title:'Litar asal',text:'R_L di tengah. Di kiri ada sumber bebas V_s, di kanan ada sumber voltan bersandar 6I_x yang dikawal oleh arus I_x dalam R_1.',c:tm(T5S,'RL'),t:[IXm],f:[[[0,1],[0,0],[2,0]],[[4,1],[4,0],[2,0]],[[2,0],[2,1]],[[2,1],[0,1]],[[2,1],[4,1]]]},
+ {title:'Tanggalkan beban',text:'Keluarkan R_L. Terminal a–b ialah tempat R_L tadi. Sumber bersandar di kanan tetap sebahagian daripada litar yang akan diganti.',c:tm(T5S,'ghost'),t:[IXm],f:[[[0,1],[0,0],[4,0],[4,1],[0,1]]]},
+ {title:'Cari V_th (litar terbuka)',text:'Tiada arus ke terminal, jadi arus I_x yang melalui R_1 juga melalui R_2 dan masuk ke sumber bersandar.',c:tm(T5S,'open'),t:[IXm,{t:'pm',a:[2,.25],b:[2,.75],dx:30,txt:['V_oc','12 V']}],f:[[[0,1],[0,0],[4,0],[4,1],[0,1]]],eq:['I_x = (24 − V_a)/12','Arus R_2 juga I_x: (V_a − 6I_x)/6 = I_x → V_a = 12I_x','12I_x = 24 − 12I_x → I_x = 1 A','!V_th = V_a = 12 V']},
+ {title:'Cari I_sc (litar pintas)',text:'Pintaskan a ke b, jadi V_a = 0. Sumber bersandar tidak boleh dimatikan, jadi kita guna R_th = V_oc/I_sc.',c:tm(T5S,'short'),t:[IXm],f:[[[0,1],[0,0],[2,0]],[[4,1],[4,0],[2,0]],[[2,0],[2,1]],[[2,1],[0,1]],[[2,1],[4,1]]],eq:['V_a = 0 → I_x = 24/12 = 2 A','Sumber bersandar = 6I_x = 12 V','Arus R_2 ke arah a = 12/6 = 2 A','!I_sc = 2 + 2 = 4 A']},
+ {title:'Cari R_th',text:'Bahagikan V_oc dengan I_sc. Semakan: matikan V_s sahaja, biarkan sumber bersandar, dan kenakan V_t = 1 V di a–b.',c:tm({...T5S,left:KS},'test'),t:[IXm],f:[[[2,1],[2,0]],[[2,0],[0,0],[0,1]],[[2,0],[4,0],[4,1]],[[0,1],[2,1]],[[4,1],[2,1]]],eq:['R_th = V_oc/I_sc = 12/4 = 3 Ω','Semakan: I_x = −1/12 A → 6I_x = −0.5 V','I_t = 1/12 + (1 + 0.5)/6 = 1/3 A','!R_th = V_t/I_t = 3 Ω']}
+]},
+{id:'t6',tab:'th',mid:true,kind:'Bersandar sahaja',how:'Sumber ujian',Vth:0,Rth:4,RL:4,src:'CCVS 4I_x kanan, tiada sumber bebas',steps:[
+ {title:'Litar asal',text:'R_L di tengah dan satu-satunya sumber ialah sumber bersandar 4I_x di kanan. Tanpa sumber bebas, semua arus sifar.',c:tm(T6S,'RL'),t:[IXl]},
+ {title:'Tanggalkan beban',text:'Keluarkan R_L. Terminal a–b ialah tempat R_L tadi, di tengah litar.',c:tm(T6S,'ghost'),t:[IXl]},
+ {title:'Cari V_th',text:'Tiada sumber bebas untuk menolak arus, jadi I_x = 0 dan sumber bersandar juga 0 V.',c:tm(T6S,'open'),t:[IXl,{t:'pm',a:[2,.25],b:[2,.75],dx:30,txt:['V_oc','0 V']}],eq:['I_x = 0 → 4I_x = 0','!V_th = 0 V']},
+ {title:'Cari R_th (sumber ujian)',text:'Kenakan V_t = 1 V di a–b. Arus mengalir ke kiri melalui R_1 dan R_3, dan ke kanan melalui R_2 ke sumber bersandar.',c:tm(T6S,'test'),t:[IXl],f:[[[2,1],[2,0]],[[2,0],[0,0],[0,1]],[[2,0],[4,0],[4,1]],[[0,1],[2,1]],[[4,1],[2,1]]],eq:['Kiri: I_x = V_t/(R_1 + R_3) = 1/8 A','Sumber bersandar = 4I_x = 0.5 V','Kanan: (1 − 0.5)/4 = 0.125 A','I_t = 0.125 + 0.125 = 0.25 A','!R_th = 1/0.25 = 4 Ω']}
 ]},
 {id:'n1',tab:'nv',kind:'Sumber bebas sahaja',how:'Matikan sumber',Vth:24,Rth:8,RL:8,src:'I_s = 4 A, tiga perintang',steps:[
  {...L0,text:'Semua di sebelah kiri a–b akan diganti dengan satu sumber arus I_N selari dengan R_N. R_L ialah beban.',c:skel({...n1,end:RL(8)}),f:[[[0,1],[0,0],[1,0]],[[1,0],[1,1]],[[1,0],[2,0]],[[2,0],[2,1]],[[2,0],[4,0],[4,1],[2,1]],[[2,1],[0,1]]]},
@@ -290,14 +339,27 @@ const EX=[
  {title:'Cari I_N (litar pintas)',text:'Sambung a–b dengan wayar. V_x = 0, jadi sumber bersandar memberi 0 A dan tiada arus mengalir dalam pintasan.',c:skel({...n3,end:SC('0 A')}),t:[VX],eq:['V_x = 0 → 0.25V_x = 0','!I_N = I_sc = 0 A']},
  {title:'Cari R_N (sumber ujian)',text:'Suntik I_t = 1 A ke terminal a dan kira voltan V_t. R_3 bersiri dengan sumber arus, jadi ia tidak mengubah jawapan.',c:skel({...n3,end:TI}),t:[VX],f:[[[4,1],[4,0],[1,0]],[[1,0],[1,1]],[[1,0],[0,0],[0,1]],[[0,1],[4,1]]],eq:['KCL di A: I_t = V_x/4 + 0.25V_x = V_x/2','I_t = 1 A → V_x = 2 V','V_t = V_x + 3·I_t = 2 + 3 = 5 V','!R_N = V_t/I_t = 5 Ω']}
 ]},
-{id:'n4',tab:'nv',mid:true,kind:'Beban di tengah',how:'Matikan sumber',Vth:8,Rth:8,RL:8,src:'Litar jambatan, V_s = 24 V',steps:[
+{id:'n4',tab:'nv',mid:true,kind:'Sumber bebas sahaja',how:'Matikan sumber',Vth:8,Rth:8,RL:8,src:'Litar jambatan, V_s = 24 V',steps:[
  {title:'Litar asal',text:'Litar jambatan: R_L melintang di tengah antara dua pembahagi voltan. Kedua-dua hujung R_L tidak bersambung ke bumi.',c:n4c({load:'RL'}),f:[[[0,1],[0,0],[1,0]],[[1,0],[3,0]],[[1,0],[1,.5]],[[1,.5],[1,1]],[[1,.5],[3,.5]],[[3,0],[3,.5],[3,1]],[[3,1],[1,1],[0,1]]]},
  {title:'Tanggalkan beban',text:'Keluarkan R_L. Terminal a dan b ialah dua nod di tengah litar, dan b bukan bumi. Semua yang lain ialah litar yang akan diganti.',c:n4c({load:'ghost'}),f:[[[0,1],[0,0],[1,0]],[[1,0],[3,0],[3,1]],[[1,0],[1,1]],[[3,1],[1,1],[0,1]]]},
  {title:'Cari I_N (litar pintas)',text:'Sambung a terus ke b. Kini a dan b menjadi satu nod (m). Arus dalam wayar pintas ialah lebihan arus R_1 yang tidak ditarik oleh R_2.',c:n4c({load:'short'}),f:[[[0,1],[0,0],[1,0]],[[1,0],[3,0]],[[1,0],[1,.5]],[[1,.5],[1,1]],[[1,.5],[3,.5]],[[3,0],[3,.5]],[[3,.5],[3,1]],[[3,1],[1,1],[0,1]]],eq:['a dan b disatukan → satu nod m','KCL di m: (24 − V_m)/6 + (24 − V_m)/12 = V_m/12 + V_m/6','V_m = 12 V','I_R1 = (24 − 12)/6 = 2 A, I_R2 = 12/12 = 1 A','!I_N = I_R1 − I_R2 = 1 A (a → b)']},
  {title:'Cari R_N (matikan sumber)',text:'V_s menjadi litar pintas, jadi wayar atas dan wayar bawah kini satu nod. Lihat dari a: R_1 ∥ R_2. Lihat dari b: R_3 ∥ R_4. Kedua-duanya bersiri antara a dan b.',c:n4c({load:'open',kill:true}),eq:['Wayar atas = wayar bawah (satu nod)','R_1 ∥ R_2 = (6 × 12)/18 = 4 Ω','R_3 ∥ R_4 = (12 × 6)/18 = 4 Ω','!R_N = 4 + 4 = 8 Ω','Semakan: V_a = 16 V, V_b = 8 V → V_oc = 8 V = I_N·R_N ✓']}
+]},
+{id:'n5',tab:'nv',mid:true,kind:'Bebas + bersandar',how:'V_oc ÷ I_sc',Vth:20,Rth:8,RL:8,src:'V_s = 20 V, VCCS 0.25V_x',steps:[
+ {title:'Litar asal',text:'R_L berada di atas, di tengah, antara nod A dan nod B. Sumber arus bersandar 0.25V_x di kanan dikawal oleh voltan V_x merentasi R_2 di kiri.',c:mt(N5S,'RL'),t:[VX,ND([1,0],'A'),ND([3,0],'B')],f:[[[0,1],[0,0],[1,0]],[[1,0],[1,1]],[[1,0],[3,0],[4,0],[4,1]],[[3,1],[3,0]],[[4,1],[0,1]]]},
+ {title:'Tanggalkan beban',text:'Keluarkan R_L. Terminal a dan b ialah dua nod di tengah, dan kedua-duanya bukan bumi.',c:mt(N5S,'ghost'),t:[VX,ND([1,0],'A'),ND([3,0],'B')],f:[[[0,1],[0,0],[1,0],[1,1],[0,1]],[[3,1],[3,0],[4,0],[4,1],[3,1]]]},
+ {title:'Cari I_N (litar pintas)',text:'Pintaskan a ke b, jadi A dan B menjadi satu nod. Arus dalam pintasan ialah arus yang diperlukan oleh R_3 dan sumber bersandar di sebelah kanan.',c:mt(N5S,'short'),t:[VX,ND([1,0],'A'),ND([3,0],'B')],f:[[[0,1],[0,0],[1,0]],[[1,0],[1,1]],[[1,0],[3,0]],[[3,0],[3,1]],[[3,0],[4,0],[4,1]],[[4,1],[0,1]]],eq:['V_A = V_B = V_x (satu nod)','KCL: (20 − V_x)/4 = V_x/4 + V_x/4 + 0.25V_x','V_x = 5 V','Di B: I_sc = V_x/4 + 0.25V_x = 1.25 + 1.25','!I_N = I_sc = 2.5 A']},
+ {title:'Cari V_oc (litar terbuka)',text:'Kita perlukan V_oc untuk R_N. Dengan terminal terbuka, sebelah kiri hanyalah pembahagi voltan, dan di kanan R_3 membekalkan arus sumber bersandar.',c:mt(N5S,'open'),t:[VX,ND([1,0],'A'),ND([3,0],'B')],f:[[[0,1],[0,0],[1,0],[1,1],[0,1]],[[3,1],[3,0],[4,0],[4,1],[3,1]]],eq:['V_A = V_x = 20 × 4/(4 + 4) = 10 V','Sumber bersandar = 0.25 × 10 = 2.5 A','R_3 bekalkan 2.5 A ke atas → V_B = −2.5 × 4 = −10 V','!V_oc = V_A − V_B = 10 − (−10) = 20 V']},
+ {title:'Cari R_N',text:'R_N = V_oc/I_sc. Semakan: matikan V_s sahaja dan suntik I_t = 1 A dari b ke a.',c:mt({...N5S,left:KS},'test'),t:[VX,ND([1,0],'A'),ND([3,0],'B')],f:[[[3,0],[1,0]],[[1,0],[1,1]],[[1,0],[0,0],[0,1]],[[3,1],[3,0]],[[3,0],[4,0],[4,1]],[[0,1],[3,1]],[[4,1],[3,1]]],eq:['R_N = V_oc/I_sc = 20/2.5 = 8 Ω','Semakan: I_t = V_x/4 + V_x/4 → V_x = 2 V','Di B: 1 + V_B/4 + 0.25 × 2 = 0 → V_B = −6 V','V_t = V_A − V_B = 2 + 6 = 8 V','!R_N = 8 Ω']}
+]},
+{id:'n6',tab:'nv',mid:true,kind:'Bersandar sahaja',how:'Sumber ujian',Vth:0,Rth:10,RL:10,src:'VCCS 0.5V_x, tiada sumber bebas',steps:[
+ {title:'Litar asal',text:'R_L di tengah antara nod A dan B. Satu-satunya sumber ialah sumber arus bersandar 0.5V_x, jadi semua arus sifar.',c:mt(N6S,'RL'),t:[VX,ND([1,0],'A'),ND([3,0],'B')]},
+ {title:'Tanggalkan beban',text:'Keluarkan R_L. Terminal a dan b ialah dua nod di tengah litar.',c:mt(N6S,'ghost'),t:[VX,ND([1,0],'A'),ND([3,0],'B')]},
+ {title:'Cari I_N (litar pintas)',text:'Pintaskan a ke b. Tiada sumber bebas, jadi V_x = 0 dan sumber bersandar memberi 0 A.',c:mt(N6S,'short'),t:[VX,ND([1,0],'A'),ND([3,0],'B')],eq:['V_x = 0 → 0.5V_x = 0','!I_N = I_sc = 0 A']},
+ {title:'Cari R_N (sumber ujian)',text:'Suntik I_t = 1 A dari b ke a. Di kiri, arus terbahagi antara R_1 dan R_2. Di kanan, nod B mesti membekalkan I_t dan arus sumber bersandar.',c:mt(N6S,'test'),t:[VX,ND([1,0],'A'),ND([3,0],'B')],f:[[[3,0],[1,0]],[[1,0],[1,1]],[[1,0],[0,0],[0,1]],[[3,1],[3,0]],[[3,0],[4,0],[4,1]],[[0,1],[3,1]],[[4,1],[3,1]]],eq:['Di A: I_t = V_x/4 + V_x/4 → V_x = 2 V','Di B: 1 + V_B/4 + 0.5 × 2 = 0 → V_B = −8 V','V_t = V_A − V_B = 2 + 8 = 10 V','!R_N = V_t/I_t = 10 Ω']}
 ]}
 ];
-const NAMES={t1:'Thevenin 1',t2:'Thevenin 2',t3:'Thevenin 3',t4:'Thevenin 4',n4:'Norton 4',n1:'Norton 1',n2:'Norton 2',n3:'Norton 3'};
+const NAMES={t1:'Thevenin 1',t2:'Thevenin 2',t3:'Thevenin 3',t4:'Thevenin 4',t5:'Thevenin 5',t6:'Thevenin 6',n4:'Norton 4',n5:'Norton 5',n6:'Norton 6',n1:'Norton 1',n2:'Norton 2',n3:'Norton 3'};
 
 let S={ex:0,step:0,form:'th',RL:5,timer:null};
 let prevKeys=new Set();
@@ -377,7 +439,7 @@ function render(anim){
     }
     if(t.t==='node'){
       const[x,y]=P(t.p);
-      top+=`<g class="${ic}"><circle class="nodering" cx="${x}" cy="${y}" r="8"/>`+T(x,y-15,'A','pm')+T(x+12,y+24,'V_A','pm','start')+'</g>';
+      top+=`<g class="${ic}"><circle class="nodering" cx="${x}" cy="${y}" r="8"/>`+T(x,y-15,t.txt,'pm')+T(x+12,y+24,'V_'+t.txt,'pm','start')+'</g>';
     }
     if(t.t==='pm'){
       const[ax,ay]=P(t.a),[,by]=P(t.b),x=ax+t.dx,an=t.dx>0?'start':'end',tx=x+(t.dx>0?-6:6);
@@ -409,7 +471,8 @@ function update(anim=true){
   $('#tr').innerHTML=all.map((s,i)=>`<li><button data-i="${i}" class="${i<S.step?'done':''}" ${i===S.step?'aria-current="step"':''}>${i+1}. ${sub(s.final?'Litar setara':s.title.replace(/ \(.*\)/,''))}</button></li>`).join('');
   $('#prev').disabled=S.step===0;$('#next').disabled=S.step===all.length-1;
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===e.tab));
-  const list=EX.filter(x=>x.tab===e.tab);
+  const list=EX.filter(x=>x.tab===e.tab&&!!x.mid===!!e.mid);
+  document.querySelectorAll('#pos button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.p==='mid')===!!e.mid));
   $('#exs').innerHTML=list.map(x=>`<button data-x="${x.id}" aria-pressed="${x===e}">${x.kind}</button>`).join('');
   document.querySelectorAll('#tb tr').forEach(r=>r.classList.toggle('on',r.dataset.x===e.id));
 }
@@ -419,10 +482,11 @@ function go(n){const L=steps().length;S.step=Math.max(0,Math.min(L-1,n));update(
 function stop(){clearInterval(S.timer);S.timer=null;$('#play').textContent='Main'}
 function play(){if(S.timer){stop();return}if(S.step===steps().length-1)S.step=-1,prevKeys=new Set();$('#play').textContent='Jeda';go(S.step+1);S.timer=setInterval(()=>go(S.step+1),3800)}
 
-$('#tb').innerHTML=EX.map(e=>`<tr data-x="${e.id}"><td data-l="Contoh"><b>${NAMES[e.id]}</b></td><td data-l="Jenis sumber">${e.kind}</td><td data-l="Cara cari R">${sub(e.how)}</td><td class="n" data-l="V_th">${fmt(e.Vth)} V</td><td class="n" data-l="R_th = R_N">${fmt(e.Rth)} Ω</td><td class="n" data-l="I_N">${fmt(e.Vth/e.Rth)} A</td></tr>`).join('');
+$('#tb').innerHTML=EX.map(e=>`<tr data-x="${e.id}"><td data-l="Contoh"><b>${NAMES[e.id]}</b></td><td data-l="Jenis sumber">${e.kind}</td><td data-l="Beban">${e.mid?"Tengah":"Hujung"}</td><td data-l="Cara cari R">${sub(e.how)}</td><td class="n" data-l="V_th">${fmt(e.Vth)} V</td><td class="n" data-l="R_th = R_N">${fmt(e.Rth)} Ω</td><td class="n" data-l="I_N">${fmt(e.Vth/e.Rth)} A</td></tr>`).join('');
 document.querySelectorAll('#tb td[data-l]').forEach(td=>td.dataset.l=td.dataset.l.replace(/_/g,''));
 $('#tb').addEventListener('click',ev=>{const r=ev.target.closest('tr');if(r){pick(r.dataset.x);$('.board').scrollIntoView({behavior:'smooth',block:'start'})}});
-$('#tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const k=cur().kind;pick(EX.find(x=>x.tab===b.dataset.t&&x.kind===k).id)});
+$('#tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const k=cur().kind,m=!!cur().mid;pick(EX.find(x=>x.tab===b.dataset.t&&x.kind===k&&!!x.mid===m).id)});
+$('#pos').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const e=cur(),m=b.dataset.p==='mid';pick(EX.find(x=>x.tab===e.tab&&x.kind===e.kind&&!!x.mid===m).id)});
 $('#exs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)pick(b.dataset.x)});
 $('#tr').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){stop();go(+b.dataset.i)}});
 $('#prev').onclick=()=>{stop();go(S.step-1)};
