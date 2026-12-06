@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catur Kad Kuasa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Manrope:wght@400;600;800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a late-night duel over a games table, theatrical when a card is played
+   IDEA: a walnut chess board in a brass-trimmed games box, with a hand of trick cards beside it
+   PICTURE: the board itself, large; cards fan out like a real hand; played cards burst on screen
+   COLOUR and TYPE: oxblood table, ivory and walnut squares, brass trim; each card owns one colour. Cinzel + Manrope
+   LAYOUT: board left with player rails above and below, hand + log right; stacks on phones */
+:root{color-scheme:dark;--bg:#1c0f0d;--bg2:#2b1714;--ink:#f3e7d3;--mut:#bfa98d;--brass:#d9a441;--light:#eedcbc;--dark:#9a6a45;--line:#4a2a22;--ok:#7fd36b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 30% 0%,#3a1d17 0%,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px max(3vw,14px);max-width:1280px;margin:0 auto}
+.top h1{font:800 clamp(20px,3vw,28px)/1.05 Cinzel,serif;margin:0;flex:1;letter-spacing:.02em;color:var(--brass)}
+.top h1 span{color:var(--ink);font-weight:600}
+.btn{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-height:44px;font-weight:600;font-size:14px}
+.btn:hover{border-color:var(--brass)}
+.btn.pri{background:var(--brass);color:#2a1505;border-color:var(--brass);font-weight:800}
+.btn.warn{color:#ffb4a8}
+.wrap{display:grid;grid-template-columns:minmax(0,auto) minmax(300px,400px);gap:22px;max-width:1280px;margin:0 auto;padding:0 max(3vw,14px) 30px;align-items:start;justify-content:center}
+.bcol{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.rail{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);min-height:52px;flex-wrap:wrap}
+.rail.on{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass) inset}
+.dot{width:18px;height:18px;border-radius:50%;flex:none;border:2px solid var(--brass)}
+.dot.w{background:#fff}.dot.b{background:#111}
+.rail b{font-size:16px}
+.rail .tn{font-size:12px;color:var(--brass);font-weight:800}
+.backs{display:flex;gap:3px;margin-left:auto}
+.back{width:16px;height:23px;border-radius:3px;background:repeating-linear-gradient(45deg,#5a1d18 0 4px,#43130f 4px 8px);border:1px solid var(--brass)}
+.capd{font:20px/1 'Noto Sans Symbols 2','Segoe UI Symbol',serif;letter-spacing:-2px;width:100%;min-height:0}
+.capd:empty{display:none}
+.frame{padding:clamp(8px,1.6vw,16px);border-radius:16px;background:linear-gradient(145deg,#6b3a22,#3a1b10);box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,220,160,.35),inset 0 0 0 2px #b8862f}
+.board{position:relative;width:min(92vw,calc(100vh - 230px),660px);min-width:280px;aspect-ratio:1;border-radius:4px;overflow:hidden;touch-action:manipulation}
+.sqs{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)}
+.sq{position:relative;background:var(--light)}
+.sq.d{background:var(--dark)}
+.sq.last::before{content:"";position:absolute;inset:0;background:rgba(217,164,65,.42)}
+.sq.sel::before{content:"";position:absolute;inset:0;background:rgba(255,214,90,.65)}
+.sq.chk::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,40,40,.85),rgba(255,40,40,0) 70%)}
+.sq.mv::after{content:"";position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:rgba(30,20,10,.35);z-index:3}
+.sq.cap::after{content:"";position:absolute;inset:5%;border-radius:50%;border:5px solid rgba(200,30,30,.7);z-index:3}
+.sq.elig::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--cc) 55%,transparent);animation:pulse 1.1s ease-in-out infinite alternate}
+.sq.iamt::before{content:"";position:absolute;inset:0;background:rgba(155,77,224,.55);animation:pulse 1s ease-in-out infinite alternate}
+.sq.zone{box-shadow:inset 0 0 0 3px rgba(155,77,224,.8)}
+.co{position:absolute;font-size:clamp(9px,1.4vw,12px);font-weight:800;opacity:.75;z-index:2;pointer-events:none}
+.co.r{left:3px;top:1px}.co.f{right:4px;bottom:0}
+.sq .co{color:var(--dark)}.sq.d .co{color:var(--light)}
+@keyframes pulse{from{opacity:.35}to{opacity:1}}
+.pcs{position:absolute;inset:0;pointer-events:none}
+.pc{position:absolute;left:0;top:0;width:12.5%;height:12.5%;display:grid;place-items:center;transition:transform .28s cubic-bezier(.3,.8,.3,1),opacity .3s;z-index:4}
+.pcs.noanim .pc{transition:none}
+.pc .g{font:calc(min(92vw,calc(100vh - 230px),660px)/8*.8)/1 'Noto Sans Symbols 2','Segoe UI Symbol','DejaVu Sans',serif;user-select:none}
+.pc.w .g{color:#fffaf0;text-shadow:0 0 1px #000,0 0 1px #000,1px 1px 0 #2a1a10,-1px -1px 0 #2a1a10,1px -1px 0 #2a1a10,-1px 1px 0 #2a1a10,0 3px 4px rgba(0,0,0,.4)}
+.pc.b .g{color:#1a1210;text-shadow:0 0 1px #d8c7a8,1px 1px 0 rgba(255,235,200,.5),0 3px 4px rgba(0,0,0,.45)}
+.pc.gone{opacity:0;transform-origin:center}
+.pc.frz .g{filter:drop-shadow(0 0 6px #7fe4ff) saturate(.4)}
+.pc.frz::before{content:"";position:absolute;inset:6%;border-radius:20%;background:linear-gradient(135deg,rgba(190,240,255,.55),rgba(120,200,255,.2));border:2px solid rgba(200,245,255,.9)}
+.bd{position:absolute;right:2%;top:2%;display:flex;gap:2px;z-index:5}
+.bd i{width:clamp(14px,2.4vw,20px);height:clamp(14px,2.4vw,20px);border-radius:50%;display:grid;place-items:center;background:var(--cc);border:1.5px solid #fff;color:#fff;font:700 11px/1 'Noto Sans Symbols 2',serif;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.bd i svg{width:70%;height:70%}
+.pc.act .g{animation:glow 1s ease-in-out infinite alternate}
+@keyframes glow{to{filter:drop-shadow(0 0 8px var(--cc)) drop-shadow(0 0 3px var(--cc))}}
+.side{display:flex;flex-direction:column;gap:14px}
+.panel{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:14px}
+.panel h2{font:800 15px/1.2 Cinzel,serif;margin:0 0 10px;color:var(--brass)}
+.status{font-size:15px;min-height:48px}
+.status .warn{color:#ff8f7f;font-weight:800;display:block}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acts:empty{display:none}
+.hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 8px;border-radius:12px;border:2px solid var(--cc);background:linear-gradient(170deg,color-mix(in srgb,var(--cc) 38%,#1a0e0b) 0%,#1a0e0b 70%);text-align:center;min-height:138px;transition:transform .15s,box-shadow .15s}
+.card:hover:not(:disabled){transform:translateY(-4px);box-shadow:0 8px 18px rgba(0,0,0,.5),0 0 0 1px var(--cc)}
+.card.pick{transform:translateY(-6px);box-shadow:0 0 0 3px #fff,0 0 22px var(--cc)}
+.card:disabled{opacity:.42;cursor:not-allowed}
+.card .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--cc);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.card .ic svg{width:26px;height:26px}
+.card b{font:800 13px/1.1 Cinzel,serif}
+.card small{font-size:11.5px;line-height:1.3;color:var(--mut)}
+.hand .none{grid-column:1/-1;color:var(--mut);font-size:14px}
+.log{max-height:240px;overflow:auto;font-size:13.5px;display:flex;flex-direction:column;gap:3px;padding-right:4px}
+.log div{padding:3px 6px;border-radius:6px}
+.log .card-l{background:color-mix(in srgb,var(--cc) 28%,transparent);border-left:3px solid var(--cc);font-weight:600}
+.log .sys{color:var(--brass)}
+.legend{font-size:12.5px;color:var(--mut);display:flex;flex-wrap:wrap;gap:6px 14px}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(10,4,3,.82);padding:16px;overflow:auto}
+.ov.show{display:grid}
+.box{background:linear-gradient(170deg,#3a1d17,#1c0f0d);border:1px solid var(--brass);border-radius:18px;padding:clamp(18px,3vw,30px);width:min(560px,100%);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.box h2{font:800 clamp(24px,4vw,34px)/1.1 Cinzel,serif;margin:0 0 8px;color:var(--brass)}
+.box p{margin:0 0 12px;color:var(--mut)}
+.fld{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.fld label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.fld input[type=text]{font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#120907;color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--brass)}
+.rules{width:min(760px,100%);max-height:none}
+.rules ul{padding-left:20px;margin:0 0 12px}.rules li{margin:4px 0}
+.rc{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:start;margin:10px 0}
+.rc .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--cc);color:#fff}.rc .ic svg{width:24px;height:24px}
+.promo{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.promo button{width:72px;height:72px;font:52px/1 'Noto Sans Symbols 2',serif;border-radius:12px;background:var(--light);border:2px solid var(--brass);color:#1a1210}
+.ann{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(8,3,2,.72);cursor:pointer}
+.ann.show{display:grid}
+.ann .stage{position:relative;display:grid;place-items:center;gap:18px;padding:20px}
+.ann .burst{position:absolute;width:min(90vw,620px);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--cc) 70%,transparent) 0 8deg,transparent 8deg 20deg);mask:radial-gradient(circle,#000 20%,transparent 68%);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);animation:spin 6s linear infinite}
+.ann .card{width:min(62vw,230px);min-height:0;aspect-ratio:5/7;justify-content:center;gap:12px;padding:20px;border-width:4px;box-shadow:0 0 60px var(--cc);animation:flipin .65s cubic-bezier(.2,1.5,.4,1)}
+.ann .card .ic{width:96px;height:96px}.ann .card .ic svg{width:58px;height:58px}
+.ann .card b{font-size:clamp(20px,4vw,26px)}
+.ann p{position:relative;margin:0;text-align:center;font:800 clamp(17px,3vw,22px)/1.3 Manrope,sans-serif;max-width:min(90vw,560px);text-shadow:0 2px 8px #000}
+.ann p small{display:block;font-weight:600;font-size:14px;color:var(--mut)}
+@keyframes flipin{from{transform:perspective(800px) rotateY(100deg) scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;z-index:70;background:#120907;border:1px solid var(--brass);padding:10px 18px;border-radius:12px;font-weight:700;transition:.25s;pointer-events:none;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.pass .who{font:800 clamp(30px,6vw,46px)/1.05 Cinzel,serif;color:var(--ink);margin:6px 0 14px}
+@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}.bcol{align-items:center}.rail{width:100%}.hand{grid-template-columns:repeat(6,minmax(104px,1fr));overflow-x:auto;padding:6px 2px;scroll-snap-type:x mandatory}.card{scroll-snap-align:start}}
+@media (max-width:600px){.top h1{flex-basis:100%}.board{width:min(94vw,calc(100vh - 210px))}.pc .g{font-size:calc(min(94vw,calc(100vh - 210px))/8*.8)}.fld{grid-template-columns:1fr}.top .btn{padding:8px 10px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Catur <span>Kad Kuasa</span></h1>
+  <button class="btn" id="bRules">Peraturan</button>
+  <button class="btn warn" id="bResign">Menyerah</button>
+  <button class="btn" id="bNew">Main semula</button>
+</header>
+
+<main class="wrap">
+  <section class="bcol">
+    <div class="rail" id="railTop"></div>
+    <div class="frame"><div class="board" id="board"><div class="sqs" id="sqs"></div><div class="pcs" id="pcs"></div></div></div>
+    <div class="rail" id="railBot"></div>
+  </section>
+  <aside class="side">
+    <div class="panel">
+      <h2 id="stTitle">Giliran</h2>
+      <div class="status" id="status"></div>
+      <div class="acts" id="acts"></div>
+    </div>
+    <div class="panel">
+      <h2 id="handTitle">Kad anda</h2>
+      <div class="hand" id="hand"></div>
+    </div>
+    <div class="panel">
+      <h2>Catatan permainan</h2>
+      <div class="log" id="log"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+  </aside>
+</main>
+
+<div class="ov show" id="ovStart"><div class="box">
+  <h2>Catur Kad Kuasa</h2>
+  <p>Catur 1 lawan 1 di satu peranti, dengan 6 kad kuasa rahsia untuk setiap pemain. Makan Raja lawan untuk menang.</p>
+  <div class="fld">
+    <label>Pemain putih<input type="text" id="nW" value="Putih" maxlength="16"></label>
+    <label>Pemain hitam<input type="text" id="nB" value="Hitam" maxlength="16"></label>
+  </div>
+  <label class="chk"><input type="checkbox" id="oPriv" checked> Skrin rahsia antara giliran (kawan tak nampak kad anda)</label>
+  <label class="chk"><input type="checkbox" id="oFlip" checked> Pusing papan ikut pemain</label>
+  <div class="acts"><button class="btn pri" id="bStart">Mula main</button><button class="btn" id="bRules2">Baca peraturan</button></div>
+</div></div>
+
+<div class="ov" id="ovPass"><div class="box pass">
+  <p>Serahkan peranti kepada</p>
+  <div class="who" id="passWho"></div>
+  <p id="passInfo"></p>
+  <button class="btn pri" id="bPass">Saya sedia, tunjuk kad saya</button>
+</div></div>
+
+<div class="ov" id="ovRules"><div class="box rules">
+  <h2>Peraturan</h2>
+  <ul>
+    <li>Gerakan catur biasa (termasuk castling, en passant dan promosi). <b>Menang dengan memakan Raja lawan.</b> "Check" hanya amaran, bukan larangan.</li>
+    <li>Setiap pemain dapat <b>6 daripada 7 kad</b> secara rawak. Lawan tak tahu kad mana yang anda ada.</li>
+    <li>Sebelum bergerak, anda boleh gerak biasa <i>atau</i> pilih <b>satu</b> kad dan masukkan ke dalam satu bidak anda. Bidak itu <b>wajib</b> digerakkan pada giliran itu.</li>
+    <li>Setiap kad sekali guna. Kesannya hilang selepas giliran itu (kecuali Copy dan Let's Hit Me, yang kesannya pada giliran seterusnya).</li>
+    <li>Setiap kad yang digunakan diumumkan kepada lawan dengan animasi.</li>
+    <li>Kawasan 3×3 = 8 petak di sekeliling bidak.</li>
+  </ul>
+  <div id="rulesCards"></div>
+  <div class="acts"><button class="btn pri" id="bRulesClose">Faham</button></div>
+</div></div>
+
+<div class="ov" id="ovPromo"><div class="box" style="text-align:center">
+  <h2>Promosi pawn</h2><p>Pilih bidak baharu</p>
+  <div class="promo" id="promo"></div>
+</div></div>
+
+<div class="ov" id="ovMsg"><div class="box" style="text-align:center">
+  <h2 id="msgT"></h2><p id="msgP"></p>
+  <div class="acts" id="msgA" style="justify-content:center"></div>
+</div></div>
+
+<div class="ann" id="ann"><div class="stage" id="annStage"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const FILES='abcdefgh';
+const GLY={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+const NM={K:'Raja',Q:'Menteri',R:'Rook',B:'Gajah',N:'Kuda',P:'Pawn'};
+const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const CARDS={
+  spree:{name:'Killing Spree',c:'#e5432d',icon:svg('<path d="M12 2c1 4 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2.4 1.2-4 2.4-5 0 2 .9 3.2 2.1 3.2 0-3.4-1-5.6 1-9.2z"/>'),
+    short:'Makan, gerak lagi. Makan lagi, gerak lagi.',
+    long:'Apabila bidak ini makan bidak musuh, ia boleh bergerak lagi. Jika gerakan itu makan lagi, boleh gerak lagi, sampailah ia tidak makan (atau anda tekan Tamat giliran).'},
+  copy:{name:'Copy',c:'#2f8de4',icon:svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
+    short:'Dapat gerakan bidak yang dimakan, giliran depan.',
+    long:'Jika bidak ini makan bidak musuh, pada giliran anda yang seterusnya ia boleh bergerak dan makan cara dirinya DAN cara bidak yang dimakan. Contoh: Kuda makan Pawn, giliran depan Kuda boleh gerak cara Kuda dan cara Pawn. Hanya untuk satu giliran itu.'},
+  sniper:{name:'Sniper',c:'#d39a12',icon:svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/>'),
+    short:'Gerak atau makan, kemudian balik ke petak asal.',
+    long:'Bidak bergerak seperti biasa, kemudian kembali ke petak asal. Contoh: Rook A1 makan Rook A6, kemudian balik ke A1. Boleh guna tanpa makan, tapi membazir.'},
+  iam:{name:'I Am You',c:'#9b4de0',icon:svg('<circle cx="8" cy="9" r="3.2"/><circle cx="16" cy="15" r="3.2"/><path d="M14 4h5v5M19 4l-4 4M10 20H5v-5M5 20l4-4"/>'),
+    short:'Jadi bidak dalam kawasan 3×3 untuk satu gerakan.',
+    long:'Pilih mana-mana bidak dalam kawasan 3×3 (8 petak sekeliling). Bidak anda bertukar jadi jenis itu dan mesti bergerak cara itu pada giliran yang sama. Gerakan asalnya hilang untuk gerakan itu. Contoh: Pawn tiru Kuda, ia gerak cara Kuda sahaja.'},
+  freeze:{name:'Immobilize',c:'#27b7d6',icon:svg('<path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/>'),
+    short:'Bidak musuh 3×3 di sekeliling beku 1 giliran.',
+    long:'Selepas bidak ini berpindah petak, semua bidak musuh dalam kawasan 3×3 sekelilingnya tidak boleh digerakkan pada giliran musuh yang seterusnya.'},
+  trap:{name:"Let's Hit Me",c:'#e0407a',icon:svg('<path d="M12 2l1.8 5.6L19 5l-2.6 5.2L22 12l-5.6 1.8L19 19l-5.2-2.6L12 22l-1.8-5.6L5 19l2.6-5.2L2 12l5.6-1.8L5 5l5.2 2.6z"/>'),
+    short:'Siapa makan bidak ini, beku giliran depan.',
+    long:'Gerakkan bidak ini dan pasang perangkap. Jika musuh makan bidak ini pada giliran mereka yang seterusnya, bidak yang memakannya tidak boleh bergerak pada giliran mereka selepas itu.'},
+  wall:{name:'Through Wall',c:'#7c8b9c',icon:svg('<rect x="9.5" y="13" width="5" height="9" rx="1"/><path d="M3 21C4.5 7 19.5 7 21 21"/><path d="M17.5 18.5L21 21l1.2-4.2"/>'),
+    short:'Lompat satu bidak musuh dalam laluan.',
+    long:'Bidak ini boleh melompat SATU bidak musuh dalam laluannya (sekali sahaja). Contoh: Rook A1 mahu makan Rook A8, Pawn musuh di A6 dilompat. Jika ada dua bidak musuh di A6 dan A7, Rook lompat A6 dan makan A7.'}
+};
+const ORDER=Object.keys(CARDS);
+const KN=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+const DR={R:[[1,0],[-1,0],[0,1],[0,-1]],B:[[1,1],[1,-1],[-1,1],[-1,-1]]};DR.Q=DR.R.concat(DR.B);
+const OPT={privacy:true,flip:true,names:{w:'Putih',b:'Hitam'}};
+let S=null,uid=0,lastFlip=null;
+
+const on=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+const at=(r,c)=>on(r,c)?S.board[r][c]:null;
+const sqn=(r,c)=>FILES[c]+(8-r);
+const opp=c=>c==='w'?'b':'w';
+const nm=c=>OPT.names[c];
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const pc=(type,color)=>({id:++uid,type,color,moved:false,frozen:0,trap:0,copy:null});
+
+function newGame(){
+  const back='RNBQKBNR',b=[...Array(8)].map(()=>Array(8).fill(null));
+  for(let c=0;c<8;c++){b[0][c]=pc(back[c],'b');b[1][c]=pc('P','b');b[6][c]=pc('P','w');b[7][c]=pc(back[c],'w')}
+  const deal=()=>{const a=ORDER.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,6).sort((x,y)=>ORDER.indexOf(x)-ORDER.indexOf(y))};
+  S={board:b,turn:'w',ply:1,hands:{w:deal(),b:deal()},ep:null,card:null,mode:'idle',sel:null,pend:null,pendId:null,busy:false,over:null,last:null,captured:{w:[],b:[]},log:[],passing:false};
+}
+function find(id){for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=S.board[r][c];if(p&&p.id===id)return{p,r,c}}return null}
+function each(color,fn){for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=S.board[r][c];if(p&&p.color===color)fn(p,r,c)}}
+
+function specs(t,color,r){
+  const f=color==='w'?-1:1,start=color==='w'?6:1;
+  if(t==='P')return[{d:[[f,0]],max:r===start?2:1,mode:'move'},{d:[[f,1],[f,-1]],max:1,mode:'cap'}];
+  if(t==='N')return[{leap:KN}];
+  if(t==='K')return[{d:DR.Q,max:1,mode:'both'}];
+  return[{d:DR[t],max:8,mode:'both'}];
+}
+function gen(r,c,p,types,wall,castle){
+  const out=new Map();
+  const add=(tr,tc,x)=>{const k=tr*8+tc,o=out.get(k);if(!o||(x.cap&&!o.cap))out.set(k,{fr:r,fc:c,tr,tc,...x})};
+  for(const t of types){
+    for(const s of specs(t,p.color,r)){
+      if(s.leap){for(const[dr,dc]of s.leap){const tr=r+dr,tc=c+dc;if(!on(tr,tc))continue;const q=S.board[tr][tc];if(!q)add(tr,tc,{t});else if(q.color!==p.color)add(tr,tc,{t,cap:[tr,tc]})}continue}
+      for(const[dr,dc]of s.d){
+        let tr=r,tc=c,steps=0,jumped=false;
+        for(;;){
+          tr+=dr;tc+=dc;if(!on(tr,tc))break;
+          const q=S.board[tr][tc];
+          if(!q){steps++;if(steps>s.max)break;if(s.mode!=='cap')add(tr,tc,{t,jump:jumped});continue}
+          if(q.color===p.color)break;
+          if(s.mode!=='move'&&steps+1<=s.max)add(tr,tc,{t,cap:[tr,tc],jump:jumped});
+          if(wall&&!jumped){jumped=true;continue}
+          break;
+        }
+      }
+    }
+    if(t==='P'&&S.ep){const f=p.color==='w'?-1:1,q=at(r,S.ep.c);
+      if(S.ep.r===r+f&&Math.abs(S.ep.c-c)===1&&q&&q.type==='P'&&q.color!==p.color&&!S.board[S.ep.r][S.ep.c])add(S.ep.r,S.ep.c,{t,cap:[r,S.ep.c],ep:true})}
+  }
+  if(castle){const home=p.color==='w'?7:0,o=opp(p.color);
+    if(r===home&&c===4&&!attacked(r,c,o)){
+      for(const[rc,empty,path,kc,rt]of[[7,[5,6],[5,6],6,5],[0,[1,2,3],[3,2],2,3]]){
+        const rk=S.board[r][rc];
+        if(rk&&rk.type==='R'&&rk.color===p.color&&!rk.moved&&empty.every(x=>!S.board[r][x])&&path.every(x=>!attacked(r,x,o)))add(r,kc,{t:'K',castle:{rf:rc,rt}})
+      }}}
+  return[...out.values()];
+}
+function attacked(r,c,by){
+  const pf=by==='w'?1:-1;
+  for(const dc of[-1,1]){const q=at(r+pf,c+dc);if(q&&q.color===by&&q.type==='P')return true}
+  for(const[dr,dc]of KN){const q=at(r+dr,c+dc);if(q&&q.color===by&&q.type==='N')return true}
+  for(const[dr,dc]of DR.Q){const q=at(r+dr,c+dc);if(q&&q.color===by&&q.type==='K')return true}
+  for(const[dr,dc]of DR.Q){const diag=dr&&dc;let tr=r+dr,tc=c+dc;
+    while(on(tr,tc)){const q=S.board[tr][tc];if(q){if(q.color===by&&(q.type==='Q'||q.type===(diag?'B':'R')))return true;break}tr+=dr;tc+=dc}}
+  return false;
+}
+function movesWith(r,c,key,iam){
+  const p=S.board[r][c];if(!p||p.frozen===S.ply)return[];
+  let types=[p.type];
+  if(p.copy&&p.copy.ply===S.ply&&!types.includes(p.copy.type))types.push(p.copy.type);
+  if(key==='iam')types=[iam];
+  return gen(r,c,p,types,key==='wall',!key&&p.type==='K'&&!p.moved);
+}
+function movesOf(r,c){const p=S.board[r][c],k=S.card&&S.card.id===p.id?S.card:null;return movesWith(r,c,k&&k.key,k&&k.iam)}
+function iamTargets(r,c){const p=S.board[r][c],out=[];
+  for(const[dr,dc]of DR.Q){const q=at(r+dr,c+dc);if(q&&q.type!==p.type&&movesWith(r,c,'iam',q.type).length)out.push([r+dr,c+dc])}return out}
+function eligible(key,color=S.turn){const ids=[];each(color,(p,r,c)=>{if(key==='iam'?(p.frozen!==S.ply&&iamTargets(r,c).length):movesWith(r,c,key).length)ids.push(p.id)});return ids}
+function anyMove(color){let ok=false;each(color,(p,r,c)=>{if(!ok&&movesWith(r,c).length)ok=true});return ok||S.hands[color].some(k=>eligible(k,color).length)}
+
+/* ---------- actions ---------- */
+function onSquare(r,c){
+  if(!S||S.busy||S.over||S.passing)return;
+  const p=S.board[r][c],mine=p&&p.color===S.turn;
+  if(S.mode==='pickPiece'){
+    if(mine&&eligible(S.pend).includes(p.id)){if(S.pend==='iam'){S.mode='pickIam';S.pendId=p.id}else return applyCard(S.pend,p.id)}
+    else toast('Pilih bidak anda yang bersinar');
+  }else if(S.mode==='pickIam'){
+    const f=find(S.pendId);
+    if(iamTargets(f.r,f.c).some(([a,b])=>a===r&&b===c))return applyCard('iam',S.pendId,p.type);
+    if(mine&&eligible('iam').includes(p.id))S.pendId=p.id;else toast('Pilih bidak bertanda ungu dalam kawasan 3×3');
+  }else{
+    if(S.sel){const f=find(S.sel),mv=movesOf(f.r,f.c).find(m=>m.tr===r&&m.tc===c);if(mv)return doMove(mv)}
+    if(S.mode==='idle'){
+      if(mine){if(p.frozen===S.ply){toast(`${NM[p.type]} ini beku giliran ini`);S.sel=null}else S.sel=S.sel===p.id?null:p.id}
+      else S.sel=null;
+    }else if(mine&&p.id!==S.sel)toast(S.mode==='spree'?'Killing Spree: hanya bidak ini boleh gerak':'Wajib gerakkan bidak yang ada kad');
+  }
+  render();
+}
+function onCard(k){
+  if(!S||S.busy||S.over||S.passing||S.mode==='locked'||S.mode==='spree')return;
+  if(S.pend===k){cancelPick();return}
+  if(!eligible(k).length){toast('Tiada bidak boleh guna kad ini sekarang');return}
+  S.pend=k;S.mode='pickPiece';S.sel=null;render();
+}
+function cancelPick(){S.pend=null;S.pendId=null;S.mode='idle';render()}
+async function applyCard(k,id,iam){
+  const h=S.hands[S.turn];h.splice(h.indexOf(k),1);
+  const f=find(id);
+  S.card={key:k,id,iam};S.mode='locked';S.sel=id;S.pend=null;S.pendId=null;S.busy=true;
+  const who=`${nm(S.turn)} guna ${CARDS[k].name}`;
+  const tgt=`pada ${NM[f.p.type]} ${sqn(f.r,f.c)}`+(k==="iam"?`, jadi ${NM[iam]}`:"");
+  addLog(`${who} ${tgt}`,"card",k);
+  render();sfx('card');
+  await announce(k,who,tgt);
+  S.busy=false;render();
+}
+async function doMove(m){
+  S.busy=true;
+  const p=S.board[m.fr][m.fc],card=S.card&&S.card.id===p.id?S.card.key:null;
+  let captured=null,trapped=false;
+  if(m.cap){captured=S.board[m.cap[0]][m.cap[1]];S.board[m.cap[0]][m.cap[1]]=null}
+  S.board[m.tr][m.tc]=p;S.board[m.fr][m.fc]=null;
+  if(m.castle){const rk=S.board[m.tr][m.castle.rf];S.board[m.tr][m.castle.rt]=rk;S.board[m.tr][m.castle.rf]=null;rk.moved=true}
+  S.ep=null;
+  if(p.type==='P'&&m.t==='P'&&Math.abs(m.tr-m.fr)===2&&!m.jump&&card!=='sniper')S.ep={r:(m.tr+m.fr)/2,c:m.fc};
+  p.moved=true;S.last=[[m.fr,m.fc],[m.tr,m.tc]];S.sel=null;
+  let txt=`${GLY[p.type]} ${sqn(m.fr,m.fc)}${captured?'×':'–'}${sqn(m.tr,m.tc)}`;
+  if(m.castle)txt=m.castle.rf===7?'O-O':'O-O-O';
+  if(captured){txt+=` (makan ${NM[captured.type]})`;S.captured[p.color].push(captured.type)}
+  if(m.jump)txt+=' [lompat]';
+  render();sfx(captured?'cap':'move');
+  let fr=m.tr,fc=m.tc;
+  if(captured){
+    if(captured.type==='K')S.over={winner:p.color,reason:`${nm(p.color)} memakan Raja ${nm(captured.color)}!`};
+    if(captured.trap>=S.ply){trapped=true;p.frozen=S.ply+2;txt+=` — kena perangkap, ${NM[p.type]} beku giliran depan`}
+    if(card==='copy'&&captured.type!==p.type){p.copy={type:captured.type,ply:S.ply+2};txt+=` — salin gerakan ${NM[captured.type]}`}
+  }
+  if(card==='sniper'){await sleep(430);S.board[m.fr][m.fc]=p;S.board[m.tr][m.tc]=null;fr=m.fr;fc=m.fc;S.last=[[m.tr,m.tc],[m.fr,m.fc]];txt+=' ↩ balik';render()}
+  if(card==='freeze'){let n=0;for(const[dr,dc]of DR.Q){const q=at(fr+dr,fc+dc);if(q&&q.color!==p.color){q.frozen=S.ply+1;n++}}txt+=` — ${n} bidak musuh beku`}
+  if(card==='trap'){p.trap=S.ply+1;txt+=' — perangkap dipasang'}
+  addLog(`${nm(p.color)}: ${txt}`);
+  if(trapped)toast(`PERANGKAP! ${NM[p.type]} ${nm(p.color)} beku giliran depan`);
+  else if(card==='copy'&&captured)toast(`${NM[p.type]} dapat gerakan ${NM[captured.type]} untuk giliran depan`);
+  if(S.over){S.busy=false;render();await sleep(500);return showOver()}
+  if(p.type==='P'&&(fr===0||fr===7)){p.type=await promo(p.color);addLog(`${nm(p.color)}: Pawn jadi ${NM[p.type]}`,'sys');render()}
+  if(card==='spree'&&captured&&!trapped){
+    const f=find(p.id);
+    if(movesOf(f.r,f.c).length){S.mode='spree';S.sel=p.id;S.busy=false;toast('KILLING SPREE! Gerak lagi');render();return}
+  }
+  await sleep(card==='sniper'?320:200);
+  endTurn();
+}
+function endTurn(){
+  S.card=null;S.mode='idle';S.sel=null;S.pend=null;S.pendId=null;S.busy=false;
+  S.ply++;S.turn=opp(S.turn);
+  if(!anyMove(S.turn)){
+    if(!anyMove(opp(S.turn))){S.over={winner:null,reason:'Kedua-dua pemain tiada gerakan. Seri.'};render();return showOver()}
+    addLog(`${nm(S.turn)} tiada gerakan, giliran dilangkau`,'sys');S.ply++;S.turn=opp(S.turn);
+  }
+  S.passing=OPT.privacy;render();
+}
+
+/* ---------- ui helpers ---------- */
+let annDone=null;
+function announce(k,who,on){
+  const C=CARDS[k],a=$('#ann');
+  a.style.setProperty('--cc',C.c);
+  $('#annStage').innerHTML=`<div class="burst"></div><div class="card" style="--cc:${C.c}"><div class="ic">${C.icon}</div><b>${C.name}</b><small>${C.short}</small></div><p>${esc(who)}<small>${esc(on)}</small></p>`;
+  a.classList.add('show');
+  return new Promise(res=>{const t=setTimeout(done,2300);function done(){clearTimeout(t);a.classList.remove('show');annDone=null;res()}annDone=done});
+}
+$('#ann').onclick=()=>annDone&&annDone();
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+function promo(color){
+  return new Promise(res=>{
+    const el=$('#promo');el.innerHTML='QRBN'.split('').map(t=>`<button data-t="${t}" aria-label="${NM[t]}" style="color:${color==='w'?'#fff':'#111'};text-shadow:0 0 2px #000">${GLY[t]}</button>`).join('');
+    $('#ovPromo').classList.add('show');
+    el.onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#ovPromo').classList.remove('show');res(b.dataset.t)};
+  });
+}
+function msg(title,text,buttons){
+  $('#msgT').textContent=title;$('#msgP').textContent=text;
+  const a=$('#msgA');a.innerHTML='';
+  for(const[l,fn,cls]of buttons){const b=document.createElement('button');b.className='btn '+(cls||'');b.textContent=l;b.onclick=()=>{$('#ovMsg').classList.remove('show');fn&&fn()};a.appendChild(b)}
+  $('#ovMsg').classList.add('show');
+}
+function showOver(){msg(S.over.winner?`${nm(S.over.winner)} menang!`:'Seri',S.over.reason,[['Main semula',()=>openStart(),'pri'],['Lihat papan']])}
+function addLog(t,cls='',k){S.log.push({t,cls,k,n:Math.ceil(S.ply/2)})}
+let AC;
+function sfx(t){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime,f={move:[440,.07],cap:[170,.16],card:[520,.32]}[t];
+  o.type=t==='cap'?'square':'triangle';o.frequency.setValueAtTime(f[0],n);if(t==='card')o.frequency.exponentialRampToValueAtTime(1500,n+.25);
+  g.gain.setValueAtTime(.07,n);g.gain.exponentialRampToValueAtTime(.001,n+f[1]);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+f[1])}catch(e){}}
+
+/* ---------- render ---------- */
+function render(){
+  if(!S)return;
+  const flip=OPT.flip&&S.turn==='b',bot=OPT.flip?S.turn:'w',top=opp(bot);
+  const dpos=(r,c)=>flip?[7-r,7-c]:[r,c];
+  // highlight sets
+  const hl={};const mark=(r,c,k)=>{(hl[r*8+c]=hl[r*8+c]||[]).push(k)};
+  if(S.last)for(const[r,c]of S.last)mark(r,c,'last');
+  let cc='';
+  if(S.sel){const f=find(S.sel);if(f){mark(f.r,f.c,'sel');for(const m of movesOf(f.r,f.c))mark(m.tr,m.tc,m.cap?'cap':'mv')}}
+  if(S.mode==='pickPiece'){cc=CARDS[S.pend].c;for(const id of eligible(S.pend)){const f=find(id);mark(f.r,f.c,'elig')}}
+  if(S.mode==='pickIam'){const f=find(S.pendId);mark(f.r,f.c,'sel');for(const[dr,dc]of DR.Q)if(on(f.r+dr,f.c+dc))mark(f.r+dr,f.c+dc,'zone');for(const[r,c]of iamTargets(f.r,f.c))mark(r,c,'iamt')}
+  const chk={};
+  for(const col of['w','b']){let kp=null;each(col,(p,r,c)=>{if(p.type==='K')kp=[r,c]});if(kp&&attacked(kp[0],kp[1],opp(col))){mark(kp[0],kp[1],'chk');chk[col]=true}}
+  // squares
+  let h='';
+  for(let dr=0;dr<8;dr++)for(let dc=0;dc<8;dc++){
+    const r=flip?7-dr:dr,c=flip?7-dc:dc,cls=['sq'];if((r+c)%2)cls.push('d');if(hl[r*8+c])cls.push(...hl[r*8+c]);
+    h+=`<div class="${cls.join(' ')}" data-r="${r}" data-c="${c}" style="--cc:${cc}">${dc===0?`<span class="co r">${8-r}</span>`:''}${dr===7?`<span class="co f">${FILES[c]}</span>`:''}</div>`;
+  }
+  $('#sqs').innerHTML=h;
+  // pieces
+  const layer=$('#pcs');
+  if(lastFlip!==null&&lastFlip!==flip){layer.classList.add('noanim');requestAnimationFrame(()=>requestAnimationFrame(()=>layer.classList.remove('noanim')))}
+  lastFlip=flip;
+  const seen=new Set();
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const p=S.board[r][c];if(!p)continue;seen.add(String(p.id));
+    let el=layer.querySelector(`[data-id="${p.id}"]`);
+    if(!el){el=document.createElement('div');el.dataset.id=p.id;layer.appendChild(el)}
+    const[y,x]=dpos(r,c);
+    const act=S.card&&S.card.id===p.id,shown=act&&S.card.key==='iam'?S.card.iam:p.type;
+    el.className=`pc ${p.color}${act?' act':''}${p.frozen>=S.ply?' frz':''}`;
+    el.style.transform=`translate(${x*100}%,${y*100}%)`;
+    if(act)el.style.setProperty('--cc',CARDS[S.card.key].c);
+    let bd='';
+    if(act)bd+=`<i style="--cc:${CARDS[S.card.key].c}" title="${CARDS[S.card.key].name}">${CARDS[S.card.key].icon}</i>`;
+    if(p.trap>=S.ply)bd+=`<i style="--cc:${CARDS.trap.c}" title="Perangkap">${CARDS.trap.icon}</i>`;
+    if(p.copy&&p.copy.ply>=S.ply)bd+=`<i style="--cc:${CARDS.copy.c}" title="Copy: ${NM[p.copy.type]}">${GLY[p.copy.type]}</i>`;
+    if(p.frozen>=S.ply)bd+=`<i style="--cc:${CARDS.freeze.c}" title="Beku">${CARDS.freeze.icon}</i>`;
+    el.innerHTML=`<span class="g">${GLY[shown]}︎</span><span class="bd">${bd}</span>`;
+  }
+  for(const el of[...layer.children])if(!seen.has(el.dataset.id)&&!el.classList.contains('gone')){el.classList.add('gone');setTimeout(()=>el.remove(),320)}
+  // rails
+  const rail=col=>`<span class="dot ${col}"></span><b>${esc(nm(col))}</b>${S.turn===col&&!S.over?'<span class="tn">GILIRAN</span>':''}${chk[col]?'<span class="tn" style="color:#ff8f7f">CHECK</span>':''}<span class="backs" title="${S.hands[col].length} kad tinggal">${'<span class="back"></span>'.repeat(S.hands[col].length)}</span><div class="capd" style="color:${col==='w'?'#1a1210':'#fffaf0'};text-shadow:0 0 1px ${col==='w'?'#d8c7a8':'#000'}">${S.captured[col].map(t=>GLY[t]+'︎').join('')}</div>`;
+  $('#railTop').innerHTML=rail(top);$('#railBot').innerHTML=rail(bot);
+  $('#railTop').classList.toggle('on',S.turn===top);$('#railBot').classList.toggle('on',S.turn===bot);
+  // status
+  const me=nm(S.turn);let st='',acts='';
+  $('#stTitle').textContent=S.over?'Permainan tamat':`Giliran ${me}`;
+  if(S.over)st=esc(S.over.reason),acts=`<button class="btn pri" data-a="new">Main semula</button>`;
+  else if(S.mode==='idle')st='Pilih bidak untuk gerak biasa, atau pilih satu kad dahulu.';
+  else if(S.mode==='pickPiece')st=`Kad <b>${CARDS[S.pend].name}</b>: pilih bidak anda yang bersinar untuk dimasukkan kad.`,acts='<button class="btn" data-a="cancel">Batal kad</button>';
+  else if(S.mode==='pickIam')st='<b>I Am You</b>: pilih bidak bertanda ungu dalam kawasan 3×3 untuk ditiru.',acts='<button class="btn" data-a="cancel">Batal kad</button>';
+  else if(S.mode==='locked'){const f=find(S.card.id);st=`Gerakkan <b>${NM[S.card.key==='iam'?S.card.iam:f.p.type]} ${sqn(f.r,f.c)}</b> dengan kuasa <b style="color:${CARDS[S.card.key].c}">${CARDS[S.card.key].name}</b>.`}
+  else if(S.mode==='spree')st='<b style="color:#ff7a5c">KILLING SPREE!</b> Bidak ini boleh gerak lagi. Makan lagi untuk teruskan.',acts='<button class="btn pri" data-a="end">Tamat giliran</button>';
+  if(!S.over&&chk[S.turn])st+='<span class="warn">Raja anda sedang diserang!</span>';
+  $('#status').innerHTML=st;$('#acts').innerHTML=acts;
+  // hand
+  $('#handTitle').textContent=S.passing?'Kad tersembunyi':`Kad ${me} (${S.hands[S.turn].length})`;
+  const lock=S.over||S.mode==='locked'||S.mode==='spree';
+  $('#hand').innerHTML=S.passing?'<div class="none">Kad disembunyikan sehingga pemain sedia.</div>':
+    S.hands[S.turn].length?S.hands[S.turn].map(k=>{const C=CARDS[k],ok=!lock&&eligible(k).length;return`<button class="card${S.pend===k?' pick':''}" data-k="${k}" style="--cc:${C.c}" ${ok?'':'disabled'} title="${esc(C.long)}"><span class="ic">${C.icon}</span><b>${C.name}</b><small>${C.short}</small></button>`}).join(''):'<div class="none">Semua kad sudah digunakan.</div>';
+  // log
+  const lg=$('#log');
+  lg.innerHTML=S.log.length?S.log.map(e=>`<div class="${e.cls==='card'?'card-l':e.cls}" style="${e.k?`--cc:${CARDS[e.k].c}`:''}">${e.cls==='card'?'Kad: ':''}${esc(e.t)}</div>`).join(''):'<div class="sys">Permainan bermula. Putih gerak dahulu.</div>';
+  lg.scrollTop=lg.scrollHeight;
+  // pass screen
+  $('#ovPass').classList.toggle('show',!!S.passing&&!S.over);
+  if(S.passing){$('#passWho').textContent=me;
+    const fz=[];each(S.turn,p=>{if(p.frozen===S.ply)fz.push(NM[p.type])});
+    $('#passInfo').textContent=(chk[S.turn]?'Raja anda diserang! ':'')+(fz.length?`Beku giliran ini: ${fz.join(', ')}.`:'')}
+}
+
+/* ---------- wiring ---------- */
+$('#sqs').addEventListener('click',e=>{const s=e.target.closest('.sq');if(s)onSquare(+s.dataset.r,+s.dataset.c)});
+$('#hand').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)onCard(b.dataset.k)});
+$('#acts').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
+  if(k==='cancel')cancelPick();else if(k==='end'&&!S.busy){S.busy=true;endTurn()}else if(k==='new')openStart()});
+$('#bPass').onclick=()=>{S.passing=false;render()};
+function openStart(){$('#ovStart').classList.add('show')}
+$('#bStart').onclick=()=>{
+  OPT.names.w=$('#nW').value.trim()||'Putih';OPT.names.b=$('#nB').value.trim()||'Hitam';
+  OPT.privacy=$('#oPriv').checked;OPT.flip=$('#oFlip').checked;
+  $('#pcs').innerHTML='';lastFlip=null;newGame();S.passing=OPT.privacy;$('#ovStart').classList.remove('show');render();sfx('move');
+};
+$('#bNew').onclick=()=>msg('Main semula?','Permainan sekarang akan ditamatkan.',[['Ya, main semula',openStart,'pri'],['Batal']]);
+$('#bResign').onclick=()=>{if(!S||S.over)return;msg(`${nm(S.turn)} menyerah?`,'Lawan akan menang.',[['Ya, menyerah',()=>{S.over={winner:opp(S.turn),reason:`${nm(S.turn)} menyerah.`};S.passing=false;render();showOver()},'warn'],['Batal']])};
+const openRules=()=>$('#ovRules').classList.add('show');
+$('#bRules').onclick=openRules;$('#bRules2').onclick=openRules;$('#bRulesClose').onclick=()=>$('#ovRules').classList.remove('show');
+$('#rulesCards').innerHTML=ORDER.map(k=>{const C=CARDS[k];return`<div class="rc" style="--cc:${C.c}"><span class="ic">${C.icon}</span><div><b>${C.name}</b><br><span style="color:var(--mut)">${C.long}</span></div></div>`}).join('');
+$('#legend').innerHTML='<span>Titik = gerakan</span><span>Bulatan merah = boleh makan</span><span>Lencana pada bidak = kesan kad aktif</span>';
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(annDone)annDone();else if(S&&(S.mode==='pickPiece'||S.mode==='pickIam'))cancelPick()}});
+newGame();render();
+}
+</script>
+</body>
+</html>

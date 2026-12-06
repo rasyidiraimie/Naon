@@ -55,3 +55,9 @@ Kalau panel kontrol dibuka di Chrome biasa (bukan dock OBS), overlay di OBS **ti
 - Logo tim: isi path/URL di panel kontrol (mis. `logos/tim.png`).
 
 Repo ini tidak menyertakan art hero resmi. Siapkan sendiri gambar yang kamu punya hak pakainya.
+
+---
+
+# Catur Kad Kuasa
+
+`catur/index.html`: catur 1 lawan 1 di satu peranti dengan 7 jenis kad kuasa (Killing Spree, Copy, Sniper, I Am You, Immobilize, Let's Hit Me, Through Wall). Setiap pemain dapat 6 kad rawak secara rahsia. Buka terus fail itu dalam browser; peraturan penuh ada dalam butang **Peraturan**.
