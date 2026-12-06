@@ -60,4 +60,10 @@ Repo ini tidak menyertakan art hero resmi. Siapkan sendiri gambar yang kamu puny
 
 # Catur Kad Kuasa
 
-`catur/index.html`: catur 1 lawan 1 di satu peranti dengan 7 jenis kad kuasa (Killing Spree, Copy, Sniper, I Am You, Immobilize, Let's Hit Me, Through Wall). Setiap pemain dapat 6 kad rawak secara rahsia. Buka terus fail itu dalam browser; peraturan penuh ada dalam butang **Peraturan**.
+`catur/index.html`: catur online 1 lawan 1 dengan 7 jenis kad kuasa (Killing Spree, Copy, Sniper, I Am You, Immobilize, Let's Hit Me, Through Wall). Setiap pemain dapat 6 kad rawak secara rahsia. Peraturan penuh ada dalam butang **Peraturan**.
+
+Main online: seorang tekan **Cipta** dan dapat kod 5 aksara, kawan tekan **Sertai** dan masukkan kod itu. Juga ada mod main di satu peranti (gilir-gilir).
+
+- Dalam artifak Claude, sambungan guna `room` artifak (kawan perlu log masuk Claude dan dijemput ke artifak itu).
+- Di luar Claude (fail dihoskan di mana-mana laman statik HTTPS, contohnya GitHub Pages atau Netlify), sambungan guna PeerJS (WebRTC, pelayan isyarat awam PeerJS). Tak perlu pelayan sendiri.
+- Kad setiap pemain hanya disimpan dalam pelayar pemain itu; yang dihantar kepada lawan hanyalah senarai aksi (gerakan, kad yang digunakan). Permainan disimpan dalam pelayar, jadi boleh sambung semula selepas reload.
