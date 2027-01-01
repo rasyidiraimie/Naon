@@ -103,6 +103,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-
 .chk input{width:22px;height:22px;accent-color:var(--brass)}
 .rules{width:min(760px,100%);max-height:none}
 .rules ul{padding-left:20px;margin:0 0 12px}.rules li{margin:4px 0}
+.how{margin-top:6px;font-size:14.5px}.how ol{margin:4px 0 0;padding-left:20px}.how li{margin:2px 0}
 .rc{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:start;margin:10px 0}
 .rc .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--cc);color:#fff}.rc .ic svg{width:24px;height:24px}
 .promo{display:flex;gap:10px;justify-content:center;margin-top:10px}
@@ -155,7 +156,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-
 <header class="top">
   <h1 data-h="brand"></h1>
   <button class="btn langb" data-lang></button>
-  <button class="btn" id="bRules" data-t="rules"></button>
+  <button class="btn" id="bRules" data-t="guide"></button>
   <button class="btn warn" id="bResign" data-t="resign"></button>
   <button class="btn" id="bMenu" data-t="menu"></button>
 </header>
@@ -229,6 +230,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-
 <div class="ov" id="ovRules"><div class="box rules">
   <h2 data-t="rules"></h2>
   <ul data-h="rulesList"></ul>
+  <h2 data-t="howT" style="margin-top:22px"></h2>
   <div id="rulesCards"></div>
   <div class="acts"><button class="btn pri" id="bRulesClose" data-t="gotIt"></button></div>
 </div></div>
@@ -255,8 +257,8 @@ const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const GLOBE=svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.8 3.8 5.8 3.8 9s-1.3 6.2-3.8 9c-2.5-2.8-3.8-5.8-3.8-9S9.5 5.8 12 3z"/>');
 const CARDS={
   spree:{name:'Killing Spree',c:'#e5432d',icon:svg('<path d="M12 2c1 4 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2.4 1.2-4 2.4-5 0 2 .9 3.2 2.1 3.2 0-3.4-1-5.6 1-9.2z"/>'),
-    ms:['Makan, gerak lagi. Makan lagi, gerak lagi.','Apabila bidak ini makan bidak musuh, ia boleh bergerak lagi. Jika gerakan itu makan lagi, boleh gerak lagi, sampailah ia tidak makan (atau anda tekan Tamat giliran).'],
-    en:['Capture, move again. Capture again, move again.','When this piece captures an enemy piece it may move again. If that move captures too, it moves again, until it makes a move without capturing (or you press End turn).']},
+    ms:['Lepas makan, gerak satu kali lagi.','Apabila bidak ini makan bidak musuh, ia boleh bergerak SATU kali lagi pada giliran yang sama (boleh makan lagi atau tidak). Selepas gerakan tambahan itu, giliran tamat. Anda juga boleh tekan Tamat giliran untuk tidak guna gerakan tambahan.'],
+    en:['After a capture, move one more time.','When this piece captures an enemy piece it may move ONE more time this turn (capturing again or not). After that extra move the turn ends. You can also press End turn to skip the extra move.']},
   copy:{name:'Copy',c:'#2f8de4',icon:svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
     ms:['Dapat gerakan bidak yang dimakan, giliran depan.','Jika bidak ini makan bidak musuh, pada giliran anda yang seterusnya ia boleh bergerak dan makan cara dirinya DAN cara bidak yang dimakan. Contoh: Kuda makan Pawn, giliran depan Kuda boleh gerak cara Kuda dan cara Pawn. Hanya untuk satu giliran itu.'],
     en:['Gain the captured piece\'s moves next turn.','If this piece captures an enemy piece, on your next turn it can move and capture both its own way AND like the piece it captured. Example: a Knight captures a Pawn, so next turn it moves like a Knight and like a Pawn. Lasts that one turn only.']},
@@ -283,19 +285,21 @@ let LANG='ms';
 try{const l=localStorage.getItem('catur-kk-lang');if(l==='en'||l==='ms')LANG=l}catch(e){}
 const PN={ms:{K:'Raja',Q:'Menteri',R:'Rook',B:'Gajah',N:'Kuda',P:'Pawn'},en:{K:'King',Q:'Queen',R:'Rook',B:'Bishop',N:'Knight',P:'Pawn'}};
 const pn=t=>PN[LANG][t];
+const HOW={ms:{spree:['Tekan kad Killing Spree, kemudian tekan bidak anda yang bersinar.','Gerakkan bidak itu untuk makan bidak musuh.','Selepas makan, bidak yang sama boleh gerak SATU kali lagi (makan atau tidak).','Selepas gerakan tambahan itu giliran tamat. Tekan Tamat giliran jika tak mahu guna gerakan tambahan.'],copy:['Tekan kad Copy, kemudian tekan bidak anda yang bersinar.','Gunakan bidak itu untuk makan bidak musuh pada giliran ini. Kalau tak makan, kad terbazir.','Pada giliran anda seterusnya, bidak itu ada lencana biru dan boleh gerak cara asalnya atau cara bidak yang dimakan.'],sniper:['Tekan kad Sniper, kemudian tekan bidak anda yang bersinar.','Gerak atau makan seperti biasa.','Bidak itu terus kembali ke petak asal. Sesuai untuk makan dari jauh tanpa membuka kedudukan anda.'],iam:['Tekan kad I Am You, kemudian tekan bidak anda yang bersinar.','Petak ungu menunjukkan bidak dalam kawasan 3×3 yang boleh ditiru (kawan atau musuh). Tekan satu.','Bidak anda bergerak cara bidak itu pada giliran ini sahaja, kemudian kembali jadi jenis asal.'],freeze:['Tekan kad Immobilize, kemudian tekan bidak anda yang bersinar.','Gerakkan bidak itu ke petak yang dekat dengan bidak musuh.','Semua bidak musuh di 8 petak sekeliling petak baharu itu dapat lencana ais dan tak boleh gerak pada giliran musuh seterusnya.'],trap:['Tekan kad Let\'s Hit Me, kemudian tekan bidak anda yang bersinar.','Gerakkan bidak itu. Ia dapat lencana perangkap merah jambu.','Jika musuh makan bidak itu pada giliran mereka yang seterusnya, bidak yang memakannya beku pada giliran mereka selepas itu.','Lawan nampak perangkap ini, jadi gunakannya sebagai umpan.'],wall:['Tekan kad Through Wall, kemudian tekan bidak anda yang bersinar. Paling berguna untuk Rook dan Gajah.','Laluan yang dihalang oleh satu bidak (kawan atau musuh) kini terbuka. Titik gerakan menunjukkan petak di belakangnya.','Hanya satu bidak boleh dilompat. Bidak sendiri tidak dimakan, cuma dilompat.']},
+en:{spree:['Tap the Killing Spree card, then tap one of your glowing pieces.','Move that piece to capture an enemy piece.','After capturing, the same piece can move ONE more time (capturing or not).','The turn ends after that extra move. Tap End turn if you do not want the extra move.'],copy:['Tap the Copy card, then tap one of your glowing pieces.','Use that piece to capture an enemy piece this turn. If it does not capture, the card is wasted.','On your next turn the piece has a blue badge and can move its own way or like the piece it captured.'],sniper:['Tap the Sniper card, then tap one of your glowing pieces.','Move or capture as usual.','The piece jumps straight back to its starting square. Good for capturing from a distance without opening your position.'],iam:['Tap the I Am You card, then tap one of your glowing pieces.','Purple squares show pieces in the 3×3 area you can copy (yours or enemy). Tap one.','Your piece moves like that piece for this turn only, then turns back into its own type.'],freeze:['Tap the Immobilize card, then tap one of your glowing pieces.','Move that piece to a square next to enemy pieces.','Every enemy piece on the 8 squares around the new square gets an ice badge and cannot move on the enemy\'s next turn.'],trap:['Tap the Let\'s Hit Me card, then tap one of your glowing pieces.','Move that piece. It gets a pink trap badge.','If the enemy captures it on their next turn, the capturing piece is frozen on their turn after that.','Your opponent can see the trap, so use it as bait.'],wall:['Tap the Through Wall card, then tap one of your glowing pieces. Most useful for Rooks and Bishops.','A path blocked by one piece (yours or enemy) is now open. Move dots show the squares behind it.','Only one piece can be jumped. Your own piece is not captured, only jumped over.']}};
 const cs=k=>CARDS[k][LANG][0],cl=k=>CARDS[k][LANG][1];
 const T={
- ms:{brand:'Catur <span>Kad Kuasa</span>',brandPlain:'Catur Kad Kuasa',rules:'Peraturan',resign:'Menyerah',menu:'Menu',logT:'Catatan permainan',
+ ms:{brand:'Catur <span>Kad Kuasa</span>',brandPlain:'Catur Kad Kuasa',rules:'Peraturan',guide:'Panduan',howT:'Cara guna setiap kad',howS:'Cara guna',resign:'Menyerah',menu:'Menu',logT:'Catatan permainan',
   intro:'Catur online 1 lawan 1 dengan 6 kad kuasa rahsia untuk setiap pemain. Makan Raja lawan untuk menang.',yourName:'Nama anda',namePh:'Nama',
   create:'Cipta permainan',white:'Putih',black:'Hitam',random:'Rawak',createBtn:'Cipta & dapatkan kod',joinT:'Sertai kawan',codePh:'KOD',joinBtn:'Sertai',
   localLink:'Atau main di satu peranti (gilir-gilir)',copyCode:'Salin kod',cancel:'Batal',handTo:'Serahkan peranti kepada',ready:'Saya sedia, tunjuk kad saya',
   gotIt:'Faham',promoT:'Promosi pawn',promoP:'Pilih bidak baharu',player:'Pemain',
   legend:'<span>Titik = gerakan</span><span>Bulatan merah = boleh makan</span><span>Lencana pada bidak = kesan kad aktif</span>',
-  rulesList:'<li>Gerakan catur biasa (termasuk castling, en passant dan promosi). <b>Menang dengan memakan Raja lawan.</b> "Check" hanya amaran, bukan larangan.</li><li>Setiap pemain dapat <b>6 daripada 7 kad</b>. <b>Killing Spree</b> pasti ada untuk kedua-dua pemain; 5 kad lagi rawak. Lawan tak tahu kad mana yang anda ada.</li><li>Sebelum bergerak, anda boleh gerak biasa <i>atau</i> pilih <b>satu</b> kad dan masukkan ke dalam satu bidak anda. Bidak itu <b>wajib</b> digerakkan pada giliran itu.</li><li>Setiap kad sekali guna. Kesannya hilang selepas giliran itu (kecuali Copy dan Let\'s Hit Me, yang kesannya pada giliran seterusnya).</li><li>Setiap kad yang digunakan diumumkan kepada lawan dengan animasi.</li><li>Kawasan 3×3 = 8 petak di sekeliling bidak.</li><li>Jika tiada langsung gerakan (termasuk dengan kad), giliran anda dilangkau.</li>',
+  rulesList:'<li>Gerakan catur biasa (termasuk castling, en passant dan promosi). <b>Menang dengan memakan Raja lawan.</b> "Check" hanya amaran, bukan larangan.</li><li>Setiap pemain dapat <b>6 daripada 7 kad</b>. <b>Killing Spree</b> pasti ada untuk kedua-dua pemain; 5 kad lagi rawak. Lawan tak tahu kad mana yang anda ada.</li><li>Sebelum bergerak, anda boleh gerak biasa <i>atau</i> pilih <b>satu</b> kad dan masukkan ke dalam satu bidak anda. Bidak itu <b>wajib</b> digerakkan pada giliran itu.</li><li>Setiap kad sekali guna. Kesannya hilang selepas giliran itu (kecuali Copy dan Let\'s Hit Me, yang kesannya pada giliran seterusnya).</li><li>Setiap kad yang digunakan diumumkan kepada lawan dengan animasi.</li><li>Kawasan 3×3 = 8 petak di sekeliling bidak.</li><li><b>Killing Spree hanya beri SATU gerakan tambahan.</b> Selepas bidak makan, ia boleh gerak sekali lagi sahaja (makan atau tidak), kemudian giliran tamat.</li><li>Jika tiada langsung gerakan (termasuk dengan kad), giliran anda dilangkau.</li>',
   pickGlow:'Pilih bidak anda yang bersinar',pickPurple:'Pilih bidak bertanda ungu dalam kawasan 3×3',frozenNow:a=>`${pn(a.p)} ini beku giliran ini`,
   spreeOnly:'Killing Spree: hanya bidak ini boleh gerak',mustMove:'Wajib gerakkan bidak yang ada kad',noEligible:'Tiada bidak boleh guna kad ini sekarang',
   invalidLocal:'Gerakan tidak sah',invalidRemote:'Data lawan tidak sah, diabaikan',autoPass:a=>`${nm(a.s)} tiada gerakan langsung, giliran dilangkau`,
-  trapToast:a=>`PERANGKAP! ${pn(a.p)} ${nm(a.s)} beku giliran depan`,copyToast:a=>`${pn(a.p)} dapat gerakan ${pn(a.t)} untuk giliran depan`,spreeToast:a=>`KILLING SPREE! ${nm(a.s)} boleh gerak lagi`,
+  trapToast:a=>`PERANGKAP! ${pn(a.p)} ${nm(a.s)} beku giliran depan`,copyToast:a=>`${pn(a.p)} dapat gerakan ${pn(a.t)} untuk giliran depan`,spreeToast:a=>`KILLING SPREE! ${nm(a.s)} boleh gerak satu kali lagi`,
   full:'Permainan ini sudah penuh. Anda menonton.',joined:a=>`${a.n} sudah masuk. Permainan bermula!`,copied:'Kod disalin',copyManual:a=>`Salin manual: ${a.c}`,
   resigned:a=>`${nm(a.s)} menyerah`,passed:a=>`${nm(a.s)} tiada gerakan, giliran dilangkau`,spreeEnd:a=>`${nm(a.s)} tamatkan Killing Spree`,
   cardWho:a=>`${nm(a.s)} guna ${CARDS[a.k].name}`,cardTgt:a=>`pada ${pn(a.p)} ${a.sq}`+(a.i?`, jadi ${pn(a.i)}`:''),cardPfx:'Kad: ',
@@ -308,7 +312,7 @@ const T={
   waitMove:a=>`Menunggu ${esc(nm(a.s))} bergerak…`,oppOffline:'Lawan luar talian. Gerakan mereka akan sampai bila mereka kembali.',
   pickIam:'<b>I Am You</b>: pilih bidak bertanda ungu dalam kawasan 3×3 untuk ditiru.',pickCard:a=>`Kad <b>${CARDS[a.k].name}</b>: pilih bidak anda yang bersinar untuk dimasukkan kad.`,
   idle:'Pilih bidak untuk gerak biasa, atau pilih satu kad dahulu.',locked:a=>`Gerakkan <b>${pn(a.p)} ${a.sq}</b> dengan kuasa <b style="color:${CARDS[a.k].c}">${CARDS[a.k].name}</b>.`,
-  spree:'<b style="color:#ff7a5c">KILLING SPREE!</b> Bidak ini boleh gerak lagi. Makan lagi untuk teruskan.',inCheck:'Raja anda sedang diserang!',
+  spree:'<b style="color:#ff7a5c">KILLING SPREE!</b> Bidak ini boleh gerak SATU kali lagi, atau tekan Tamat giliran.',inCheck:'Raja anda sedang diserang!',
   cancelCard:'Batal kad',endTurn:'Tamat giliran',handSpect:'Kad pemain (rahsia)',handHidden:'Kad tersembunyi',handYou:a=>`Kad anda (${a.n})`,handOf:a=>`Kad ${nm(a.s)} (${a.n})`,
   spectNote:'Penonton tidak boleh lihat kad pemain.',hiddenNote:'Kad disembunyikan sehingga pemain sedia.',noCards:'Semua kad sudah digunakan.',
   online:'dalam talian',offline:'luar talian',you:' (anda)',turnTag:'GILIRAN',cardsLeft:a=>`${a.n} kad tinggal`,kingAtt:'Raja anda diserang! ',frozenList:a=>`Beku giliran ini: ${a.l}.`,
@@ -320,17 +324,17 @@ const T={
   noConnP:'Sambungan online tidak tersedia di sini. Cuba muat semula, atau main di satu peranti.',noRoomP:'Dalam Claude, main online perlu akaun Claude. Log masuk dahulu (butang Sign in di atas), kemudian minta kawan yang kongsi permainan ini jemput e-mel anda melalui butang Share. Atau minta pautan versi laman web yang tak perlu akaun.',backMenu:'Kembali ke menu',menuT:'Kembali ke menu?',
   menuOnline:'Permainan online ini disimpan; anda boleh sambung semula dari menu.',menuLocal:'Permainan sekarang akan ditamatkan.',yesMenu:'Ya, ke menu',
   resignT:a=>`${nm(a.s)} menyerah?`,resignP:'Lawan akan menang.',yesResign:'Ya, menyerah',langBtn:'English'},
- en:{brand:'Power <span>Card Chess</span>',brandPlain:'Power Card Chess',rules:'Rules',resign:'Resign',menu:'Menu',logT:'Game log',
+ en:{brand:'Power <span>Card Chess</span>',brandPlain:'Power Card Chess',rules:'Rules',guide:'Guide',howT:'How to use each card',howS:'How to use',resign:'Resign',menu:'Menu',logT:'Game log',
   intro:'Online 1 vs 1 chess with 6 secret power cards for each player. Capture the enemy King to win.',yourName:'Your name',namePh:'Name',
   create:'Create a game',white:'White',black:'Black',random:'Random',createBtn:'Create & get code',joinT:'Join a friend',codePh:'CODE',joinBtn:'Join',
   localLink:'Or play on one device (pass and play)',copyCode:'Copy code',cancel:'Cancel',handTo:'Hand the device to',ready:'I\'m ready, show my cards',
   gotIt:'Got it',promoT:'Pawn promotion',promoP:'Choose a new piece',player:'Player',
   legend:'<span>Dot = move</span><span>Red ring = capture</span><span>Badge on a piece = active card effect</span>',
-  rulesList:'<li>Normal chess moves (including castling, en passant and promotion). <b>Win by capturing the enemy King.</b> "Check" is only a warning, not a restriction.</li><li>Each player gets <b>6 of the 7 cards</b>. <b>Killing Spree</b> is guaranteed for both players; the other 5 are random. Your opponent does not know which cards you hold.</li><li>Before moving, you can make a normal move <i>or</i> pick <b>one</b> card and put it into one of your pieces. That piece <b>must</b> move this turn.</li><li>Each card is single-use. Its effect ends after that turn (except Copy and Let\'s Hit Me, which take effect on the following turn).</li><li>Every card played is announced to the opponent with an animation.</li><li>3×3 area = the 8 squares around a piece.</li><li>If you have no moves at all (cards included), your turn is skipped.</li>',
+  rulesList:'<li>Normal chess moves (including castling, en passant and promotion). <b>Win by capturing the enemy King.</b> "Check" is only a warning, not a restriction.</li><li>Each player gets <b>6 of the 7 cards</b>. <b>Killing Spree</b> is guaranteed for both players; the other 5 are random. Your opponent does not know which cards you hold.</li><li>Before moving, you can make a normal move <i>or</i> pick <b>one</b> card and put it into one of your pieces. That piece <b>must</b> move this turn.</li><li>Each card is single-use. Its effect ends after that turn (except Copy and Let\'s Hit Me, which take effect on the following turn).</li><li>Every card played is announced to the opponent with an animation.</li><li>3×3 area = the 8 squares around a piece.</li><li><b>Killing Spree gives only ONE extra move.</b> After the piece captures, it may move once more (capture or not), then the turn ends.</li><li>If you have no moves at all (cards included), your turn is skipped.</li>',
   pickGlow:'Pick one of your glowing pieces',pickPurple:'Pick a purple-marked piece in the 3×3 area',frozenNow:a=>`This ${pn(a.p)} is frozen this turn`,
   spreeOnly:'Killing Spree: only this piece can move',mustMove:'You must move the piece holding the card',noEligible:'No piece can use this card right now',
   invalidLocal:'Invalid move',invalidRemote:'Opponent sent invalid data; ignored',autoPass:a=>`${nm(a.s)} has no moves at all; turn skipped`,
-  trapToast:a=>`TRAP! ${nm(a.s)}'s ${pn(a.p)} is frozen next turn`,copyToast:a=>`${pn(a.p)} gains ${pn(a.t)} moves for next turn`,spreeToast:a=>`KILLING SPREE! ${nm(a.s)} can move again`,
+  trapToast:a=>`TRAP! ${nm(a.s)}'s ${pn(a.p)} is frozen next turn`,copyToast:a=>`${pn(a.p)} gains ${pn(a.t)} moves for next turn`,spreeToast:a=>`KILLING SPREE! ${nm(a.s)} can move one more time`,
   full:'This game is full. You are spectating.',joined:a=>`${a.n} joined. Game on!`,copied:'Code copied',copyManual:a=>`Copy it manually: ${a.c}`,
   resigned:a=>`${nm(a.s)} resigned`,passed:a=>`${nm(a.s)} had no moves; turn skipped`,spreeEnd:a=>`${nm(a.s)} ended the Killing Spree`,
   cardWho:a=>`${nm(a.s)} used ${CARDS[a.k].name}`,cardTgt:a=>`on ${pn(a.p)} ${a.sq}`+(a.i?`, becoming a ${pn(a.i)}`:''),cardPfx:'Card: ',
@@ -343,7 +347,7 @@ const T={
   waitMove:a=>`Waiting for ${esc(nm(a.s))} to move…`,oppOffline:'Your opponent is offline. Their moves will arrive when they return.',
   pickIam:'<b>I Am You</b>: pick a purple-marked piece in the 3×3 area to copy.',pickCard:a=>`<b>${CARDS[a.k].name}</b> card: pick one of your glowing pieces to hold it.`,
   idle:'Pick a piece to move normally, or pick a card first.',locked:a=>`Move <b>${pn(a.p)} ${a.sq}</b> with the power of <b style="color:${CARDS[a.k].c}">${CARDS[a.k].name}</b>.`,
-  spree:'<b style="color:#ff7a5c">KILLING SPREE!</b> This piece can move again. Capture again to keep going.',inCheck:'Your King is under attack!',
+  spree:'<b style="color:#ff7a5c">KILLING SPREE!</b> This piece can move ONE more time, or press End turn.',inCheck:'Your King is under attack!',
   cancelCard:'Cancel card',endTurn:'End turn',handSpect:'Players\' cards (secret)',handHidden:'Cards hidden',handYou:a=>`Your cards (${a.n})`,handOf:a=>`${nm(a.s)}'s cards (${a.n})`,
   spectNote:'Spectators cannot see the players\' cards.',hiddenNote:'Cards are hidden until the player is ready.',noCards:'All cards have been used.',
   online:'online',offline:'offline',you:' (you)',turnTag:'TURN',cardsLeft:a=>`${a.n} cards left`,kingAtt:'Your King is under attack! ',frozenList:a=>`Frozen this turn: ${a.l}.`,
@@ -551,7 +555,7 @@ async function doMove(seat,m,promoType){
     else if(card==='copy'&&captured&&captured.type!==p.type)toast(t('copyToast',{p:p.type,t:captured.type}));
   }
   if(S.over){render();return}
-  if(card==='spree'&&captured&&!trapped){
+  if(card==='spree'&&captured&&!trapped&&S.mode==='locked'){
     const f=find(p.id);
     if(movesOf(f.r,f.c).length){S.mode='spree';if(isLocal(seat))U.sel=p.id;if(!FAST)toast(t('spreeToast',{s:seat}));render();return}
   }
@@ -759,7 +763,7 @@ function applyLang(){
   for(const el of document.querySelectorAll('[data-h]'))el.innerHTML=t(el.dataset.h);
   for(const el of document.querySelectorAll('[data-ph]'))el.placeholder=t(el.dataset.ph);
   for(const el of document.querySelectorAll('[data-lang]')){el.innerHTML=GLOBE+esc(t('langBtn'));el.setAttribute('aria-label',t('langBtn'))}
-  $('#rulesCards').innerHTML=ORDER.map(k=>{const C=CARDS[k];return`<div class="rc" style="--cc:${C.c}"><span class="ic">${C.icon}</span><div><b>${C.name}</b><br><span style="color:var(--mut)">${cl(k)}</span></div></div>`}).join('');
+  $('#rulesCards').innerHTML=ORDER.map(k=>{const C=CARDS[k];return`<div class="rc" style="--cc:${C.c}"><span class="ic">${C.icon}</span><div><b>${C.name}</b><br><span style="color:var(--mut)">${cl(k)}</span><div class="how"><b>${t('howS')}:</b><ol>${HOW[LANG][k].map(x=>`<li>${x}</li>`).join('')}</ol></div></div></div>`}).join('');
   $('#promo').querySelectorAll('button').forEach(b=>b.setAttribute('aria-label',pn(b.dataset.t)));
   drawResume();drawMsg();renderNet();render();
 }
