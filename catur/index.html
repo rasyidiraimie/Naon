@@ -104,6 +104,26 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-
 .rules{width:min(760px,100%);max-height:none}
 .rules ul{padding-left:20px;margin:0 0 12px}.rules li{margin:4px 0}
 .how{margin-top:6px;font-size:14.5px}.how ol{margin:4px 0 0;padding-left:20px}.how li{margin:2px 0}
+.rcb{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px;align-items:start}
+.demo{position:relative;width:100%;border-radius:8px;overflow:hidden;border:3px solid #6b3a22;box-shadow:0 0 0 1px #b8862f;container-type:inline-size;background:#140806}
+.dbd{position:relative;aspect-ratio:1}
+.dsq{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr)}
+.dsq i{background:var(--light)}.dsq i.d{background:var(--dark)}
+.dsq i.h{background-image:linear-gradient(rgba(255,214,90,.6),rgba(255,214,90,.6))}
+.dsq i.z{background-image:linear-gradient(rgba(155,77,224,.6),rgba(155,77,224,.6))}
+.dsq i.x{box-shadow:inset 0 0 0 3px rgba(39,183,214,.9)}
+.dsq i.k{background-image:linear-gradient(rgba(200,30,30,.45),rgba(200,30,30,.45))}
+.demo .pc{width:20%;height:20%;transition:transform .55s cubic-bezier(.3,.8,.3,1),opacity .35s}
+.demo .pc .g{font-size:15.5cqw}
+.demo .bd i{width:6.5cqw;height:6.5cqw;font-size:4.5cqw}
+.demo .pc.hop .g{animation:hop .55s ease-in-out}
+@keyframes hop{50%{transform:translateY(-35%) scale(1.3)}}
+.dtap{position:absolute;width:20%;height:20%;border-radius:50%;border:3px solid #fff;box-shadow:0 0 10px #fff;opacity:0;z-index:9;pointer-events:none}
+.dtap.go{animation:tap .7s ease-out}
+@keyframes tap{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.1)}}
+.dcap{display:flex;align-items:center;gap:8px;padding:7px 8px;color:#fff;font:700 max(12px,5.2cqw)/1.25 Manrope,sans-serif;min-height:3.4em}
+.dchip{flex:none;padding:2px 8px;border-radius:999px;background:var(--cc);color:#fff;font:800 max(10px,4cqw)/1.4 Manrope,sans-serif;white-space:nowrap}
+@media (max-width:640px){.rcb{grid-template-columns:1fr}.demo{max-width:280px}}
 .rc{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:start;margin:10px 0}
 .rc .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--cc);color:#fff}.rc .ic svg{width:24px;height:24px}
 .promo{display:flex;gap:10px;justify-content:center;margin-top:10px}
@@ -289,7 +309,7 @@ const HOW={ms:{spree:['Tekan kad Killing Spree, kemudian tekan bidak anda yang b
 en:{spree:['Tap the Killing Spree card, then tap one of your glowing pieces.','Move that piece to capture an enemy piece.','After capturing, the same piece can move ONE more time (capturing or not).','The turn ends after that extra move. Tap End turn if you do not want the extra move.'],copy:['Tap the Copy card, then tap one of your glowing pieces.','Use that piece to capture an enemy piece this turn. If it does not capture, the card is wasted.','On your next turn the piece has a blue badge and can move its own way or like the piece it captured.'],sniper:['Tap the Sniper card, then tap one of your glowing pieces.','Move or capture as usual.','The piece jumps straight back to its starting square. Good for capturing from a distance without opening your position.'],iam:['Tap the I Am You card, then tap one of your glowing pieces.','Purple squares show pieces in the 3×3 area you can copy (yours or enemy). Tap one.','Your piece moves like that piece for this turn only, then turns back into its own type.'],freeze:['Tap the Immobilize card, then tap one of your glowing pieces.','Move that piece to a square next to enemy pieces.','Every enemy piece on the 8 squares around the new square gets an ice badge and cannot move on the enemy\'s next turn.'],trap:['Tap the Let\'s Hit Me card, then tap one of your glowing pieces.','Move that piece. It gets a pink trap badge.','If the enemy captures it on their next turn, the capturing piece is frozen on their turn after that.','Your opponent can see the trap, so use it as bait.'],wall:['Tap the Through Wall card, then tap one of your glowing pieces. Most useful for Rooks and Bishops.','A path blocked by one piece (yours or enemy) is now open. Move dots show the squares behind it.','Only one piece can be jumped. Your own piece is not captured, only jumped over.']}};
 const cs=k=>CARDS[k][LANG][0],cl=k=>CARDS[k][LANG][1];
 const T={
- ms:{brand:'Catur <span>Kad Kuasa</span>',brandPlain:'Catur Kad Kuasa',rules:'Peraturan',guide:'Panduan',howT:'Cara guna setiap kad',howS:'Cara guna',resign:'Menyerah',menu:'Menu',logT:'Catatan permainan',
+ ms:{brand:'Catur <span>Kad Kuasa</span>',brandPlain:'Catur Kad Kuasa',rules:'Peraturan',demo:{spree:['Pilih Killing Spree, tekan Rook','Rook makan Pawn','Boleh gerak SATU kali lagi','Makan lagi, giliran tamat'],copy:['Pilih Copy, tekan Kuda','Kuda makan Pawn','Giliran depan: Kuda + cara Pawn','Kuda makan serong macam Pawn'],sniper:['Pilih Sniper, tekan Rook','Rook makan Rook musuh','Terus balik ke petak asal'],iam:['Pilih I Am You, tekan Pawn','Pilih Kuda dalam kawasan 3×3','Pawn jadi Kuda, makan Rook','Kembali jadi Pawn'],freeze:['Pilih Immobilize, tekan Kuda','Kuda pindah dekat musuh','Musuh dalam 3×3 beku 1 giliran'],trap:['Pilih Let\'s Hit Me, tekan Pawn','Pawn gerak, perangkap dipasang','Gajah musuh makan Pawn','Gajah beku giliran depan'],wall:['Pilih Through Wall, tekan Rook','Pawn sendiri menghalang laluan','Rook lompat, makan Rook musuh']},demoBtn:'Lihat contoh',demoLbl:'Klip contoh',guide:'Panduan',howT:'Cara guna setiap kad',howS:'Cara guna',resign:'Menyerah',menu:'Menu',logT:'Catatan permainan',
   intro:'Catur online 1 lawan 1 dengan 7 kad kuasa untuk setiap pemain. Makan Raja lawan untuk menang.',yourName:'Nama anda',namePh:'Nama',
   create:'Cipta permainan',white:'Putih',black:'Hitam',random:'Rawak',createBtn:'Cipta & dapatkan kod',joinT:'Sertai kawan',codePh:'KOD',joinBtn:'Sertai',
   localLink:'Atau main di satu peranti (gilir-gilir)',copyCode:'Salin kod',cancel:'Batal',handTo:'Serahkan peranti kepada',ready:'Saya sedia, tunjuk kad saya',
@@ -324,7 +344,7 @@ const T={
   noConnP:'Sambungan online tidak tersedia di sini. Cuba muat semula, atau main di satu peranti.',noRoomP:'Dalam Claude, main online perlu akaun Claude. Log masuk dahulu (butang Sign in di atas), kemudian minta kawan yang kongsi permainan ini jemput e-mel anda melalui butang Share. Atau minta pautan versi laman web yang tak perlu akaun.',backMenu:'Kembali ke menu',menuT:'Kembali ke menu?',
   menuOnline:'Permainan online ini disimpan; anda boleh sambung semula dari menu.',menuLocal:'Permainan sekarang akan ditamatkan.',yesMenu:'Ya, ke menu',
   resignT:a=>`${nm(a.s)} menyerah?`,resignP:'Lawan akan menang.',yesResign:'Ya, menyerah',langBtn:'English'},
- en:{brand:'Power <span>Card Chess</span>',brandPlain:'Power Card Chess',rules:'Rules',guide:'Guide',howT:'How to use each card',howS:'How to use',resign:'Resign',menu:'Menu',logT:'Game log',
+ en:{brand:'Power <span>Card Chess</span>',brandPlain:'Power Card Chess',rules:'Rules',demo:{spree:['Pick Killing Spree, tap the Rook','Rook captures a Pawn','It may move ONE more time','Captures again, turn ends'],copy:['Pick Copy, tap the Knight','Knight captures a Pawn','Next turn: Knight + Pawn moves','Knight captures diagonally like a Pawn'],sniper:['Pick Sniper, tap the Rook','Rook captures the enemy Rook','Then returns to its square'],iam:['Pick I Am You, tap the Pawn','Pick the Knight in the 3×3 area','Pawn becomes a Knight, captures a Rook','Turns back into a Pawn'],freeze:['Pick Immobilize, tap the Knight','Knight moves next to enemies','Enemies in 3×3 frozen for 1 turn'],trap:['Pick Let\'s Hit Me, tap the Pawn','Pawn moves, trap set','Enemy Bishop captures the Pawn','Bishop frozen next turn'],wall:['Pick Through Wall, tap the Rook','Your own Pawn blocks the path','Rook jumps over and captures']},demoBtn:'See example',demoLbl:'Example clip',guide:'Guide',howT:'How to use each card',howS:'How to use',resign:'Resign',menu:'Menu',logT:'Game log',
   intro:'Online 1 vs 1 chess with 7 power cards for each player. Capture the enemy King to win.',yourName:'Your name',namePh:'Name',
   create:'Create a game',white:'White',black:'Black',random:'Random',createBtn:'Create & get code',joinT:'Join a friend',codePh:'CODE',joinBtn:'Join',
   localLink:'Or play on one device (pass and play)',copyCode:'Copy code',cancel:'Cancel',handTo:'Hand the device to',ready:'I\'m ready, show my cards',
@@ -755,6 +775,58 @@ function sfx(ty){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)(
   o.type=ty==='cap'?'square':'triangle';o.frequency.setValueAtTime(f[0],n);if(ty==='card')o.frequency.exponentialRampToValueAtTime(1500,n+.25);
   g.gain.setValueAtTime(.07,n);g.gain.exponentialRampToValueAtTime(.001,n+f[1]);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+f[1])}catch(e){}}
 
+
+/* ---------- animated example clips in the guide ---------- */
+// pieces: [id,type,color,row,col] on a 5×5 board; steps: tap r c | cap i | badge id [glyph] | unb id | mv id r c [killId] [hop] | glyph id type | ice [ids] | hl [[r,c]] cls
+const DEMOS={
+ spree:{p:[['a','R','w',4,0],['b','P','b',1,0],['c','P','b',1,3],['d','K','b',0,4]],
+   s:[['tap',4,0],['cap',0],['badge','a'],['cap',1],['mv','a',1,0,'b'],['cap',2],['hl',[[1,1],[1,2],[1,3],[2,0],[3,0],[4,0]],'h'],['mv','a',1,3,'c'],['hl',[]],['cap',3],['unb','a']]},
+ copy:{p:[['a','N','w',4,1],['b','P','b',2,2],['c','B','b',1,3],['d','K','b',0,0]],
+   s:[['tap',4,1],['cap',0],['badge','a'],['cap',1],['mv','a',2,2,'b'],['unb','a'],['badge','a','P'],['cap',2],['hl',[[1,3]],'k'],['cap',3],['mv','a',1,3,'c'],['hl',[]],['unb','a']]},
+ sniper:{p:[['a','R','w',4,2],['b','R','b',0,2],['c','K','b',0,4],['d','P','w',4,0]],
+   s:[['tap',4,2],['cap',0],['badge','a'],['cap',1],['mv','a',0,2,'b'],['cap',2],['mv','a',4,2],['unb','a']]},
+ iam:{p:[['a','P','w',3,2],['b','N','b',2,3],['c','R','b',1,1],['d','K','b',0,4]],
+   s:[['tap',3,2],['cap',0],['badge','a'],['cap',1],['hl',[[2,1],[2,2],[2,3],[3,1],[3,3],[4,1],[4,2],[4,3]],'x'],['tap',2,3],['hl',[[2,3]],'z'],['glyph','a','N'],['hl',[]],['cap',2],['mv','a',1,1,'c'],['cap',3],['glyph','a','P'],['unb','a']]},
+ freeze:{p:[['a','N','w',4,1],['b','P','b',1,1],['c','P','b',1,3],['d','B','b',2,3],['e','K','b',0,2]],
+   s:[['tap',4,1],['cap',0],['badge','a'],['cap',1],['mv','a',2,2],['hl',[[1,1],[1,2],[1,3],[2,1],[2,3],[3,1],[3,2],[3,3]],'x'],['ice',['b','c','d']],['cap',2],['unb','a']]},
+ trap:{p:[['a','P','w',3,2],['b','B','b',0,0],['c','K','w',4,4],['d','K','b',0,4]],
+   s:[['tap',3,2],['cap',0],['badge','a'],['cap',1],['mv','a',2,2],['cap',2],['mv','b',2,2,'a'],['ice',['b']],['cap',3]]},
+ wall:{p:[['a','R','w',4,0],['b','P','w',3,0],['c','R','b',0,0],['d','K','b',0,3]],
+   s:[['tap',4,0],['cap',0],['badge','a'],['hl',[[3,0]],'k'],['cap',1],['hl',[]],['cap',2],['mv','a',0,0,'c',1],['unb','a']]}
+};
+let demoRun=0;
+function startDemos(){const run=++demoRun;document.querySelectorAll('#rulesCards .demo').forEach(el=>playDemo(el,el.dataset.k,run))}
+function stopDemos(){demoRun++}
+async function playDemo(el,k,run){
+  const D=DEMOS[k],C=CARDS[k],alive=()=>run===demoRun&&el.isConnected,w=ms=>new Promise(r=>setTimeout(r,ms));
+  while(alive()){
+    let sq='';for(let r=0;r<5;r++)for(let c=0;c<5;c++)sq+=`<i class="${(r+c)%2?'d':''}" data-s="${r}${c}"></i>`;
+    el.innerHTML=`<div class="dbd"><div class="dsq">${sq}</div><div class="pcs"></div><div class="dtap"></div></div><div class="dcap"><span class="dchip" style="--cc:${C.c}">${C.name}</span><span class="dtx"></span></div>`;
+    const lay=el.querySelector('.pcs'),cap=el.querySelector('.dtx'),P={};
+    const put=(d,r,c)=>{d.style.transform=`translate(${c*100}%,${r*100}%)`};
+    for(const[id,ty,co,r,c]of D.p){const d=document.createElement('div');d.className='pc '+co;d.innerHTML=`<span class="g">${GLY[ty]}\uFE0E</span><span class="bd"></span>`;put(d,r,c);lay.appendChild(d);P[id]=d}
+    await w(700);
+    for(const st of D.s){
+      if(!alive())return;
+      const[op,a1,a2,a3,a4,a5]=st;let pause=650;
+      if(op==='cap'){cap.textContent=T[LANG].demo[k][a1];pause=1300}
+      else if(op==='tap'){const tp=el.querySelector('.dtap');tp.style.left=a2*20+'%';tp.style.top=a1*20+'%';tp.classList.remove('go');void tp.offsetWidth;tp.classList.add('go');pause=500}
+      else if(op==='badge'){P[a1].classList.add('act');P[a1].style.setProperty('--cc',C.c);P[a1].querySelector('.bd').innerHTML=`<i style="--cc:${C.c}">${a2?GLY[a2]:C.icon}</i>`}
+      else if(op==='unb'){P[a1].classList.remove('act');P[a1].querySelector('.bd').innerHTML='';pause=300}
+      else if(op==='mv'){const d=P[a1];if(a5){d.classList.remove('hop');void d.offsetWidth;d.classList.add('hop')}put(d,a2,a3);if(a4){await w(380);P[a4].style.opacity=0}pause=800}
+      else if(op==='glyph'){P[a1].querySelector('.g').textContent=GLY[a2]+'\uFE0E'}
+      else if(op==='ice'){for(const id of a1)P[id].classList.add('frz');pause=900}
+      else if(op==='hl'){el.querySelectorAll('.dsq i').forEach(i=>i.classList.remove('h','z','x','k'));for(const[r,c]of a1)el.querySelector(`[data-s="${r}${c}"]`).classList.add(a2)}
+      await w(pause);
+    }
+    await w(2200);
+  }
+}
+function openGuide(k){
+  $('#ovRules').classList.add('show');startDemos();
+  if(k){const el=document.getElementById('rc-'+k);if(el)setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),50)}
+}
+
 /* ---------- static text ---------- */
 function applyLang(){
   document.documentElement.lang=LANG;
@@ -763,9 +835,10 @@ function applyLang(){
   for(const el of document.querySelectorAll('[data-h]'))el.innerHTML=t(el.dataset.h);
   for(const el of document.querySelectorAll('[data-ph]'))el.placeholder=t(el.dataset.ph);
   for(const el of document.querySelectorAll('[data-lang]')){el.innerHTML=GLOBE+esc(t('langBtn'));el.setAttribute('aria-label',t('langBtn'))}
-  $('#rulesCards').innerHTML=ORDER.map(k=>{const C=CARDS[k];return`<div class="rc" style="--cc:${C.c}"><span class="ic">${C.icon}</span><div><b>${C.name}</b><br><span style="color:var(--mut)">${cl(k)}</span><div class="how"><b>${t('howS')}:</b><ol>${HOW[LANG][k].map(x=>`<li>${x}</li>`).join('')}</ol></div></div></div>`}).join('');
+  $('#rulesCards').innerHTML=ORDER.map(k=>{const C=CARDS[k];return`<div class="rc" id="rc-${k}" style="--cc:${C.c}"><span class="ic">${C.icon}</span><div class="rcb"><div><b>${C.name}</b><br><span style="color:var(--mut)">${cl(k)}</span><div class="how"><b>${t('howS')}:</b><ol>${HOW[LANG][k].map(x=>`<li>${x}</li>`).join('')}</ol></div></div><div class="demo" data-k="${k}" role="img" aria-label="${t('demoLbl')}: ${C.name}"></div></div></div>`}).join('');
   $('#promo').querySelectorAll('button').forEach(b=>b.setAttribute('aria-label',pn(b.dataset.t)));
   drawResume();drawMsg();renderNet();render();
+  if($('#ovRules').classList.contains('show'))startDemos();
 }
 function drawResume(){
   const s=loadSave(),rb=$('#resumeBox');rb.innerHTML='';
@@ -826,7 +899,7 @@ function render(){
   else if(online()&&!NET.started)st=t('waitJoin');
   else if(!mine){st=S.mode==='locked'?t('oppUsing',{s:S.turn,k:S.card.key}):S.mode==='spree'?t('oppSpree',{s:S.turn}):t('waitMove',{s:S.turn});if(online()&&!spect&&!NET.oppOnline)st+=`<span class="warn">${t('oppOffline')}</span>`}
   else if(U.pend==='iam'&&U.pendId)st=t('pickIam'),acts=`<button class="btn" data-a="cancel">${t('cancelCard')}</button>`;
-  else if(U.pend)st=t('pickCard',{k:U.pend}),acts=`<button class="btn" data-a="cancel">${t('cancelCard')}</button>`;
+  else if(U.pend)st=t('pickCard',{k:U.pend}),acts=`<button class="btn" data-a="cancel">${t('cancelCard')}</button><button class="btn" data-a="demo">${t('demoBtn')}</button>`;
   else if(S.mode==='idle')st=t('idle');
   else if(S.mode==='locked'){const f=find(S.card.id);st=t('locked',{p:S.card.key==='iam'?S.card.iam:f.p.type,sq:sqn(f.r,f.c),k:S.card.key})}
   else if(S.mode==='spree')st=t('spree'),acts=`<button class="btn pri" data-a="end">${t('endTurn')}</button>`;
@@ -862,11 +935,11 @@ $('#bCopy').onclick=()=>{const c=NET.code;try{navigator.clipboard.writeText(c).t
 $('#sqs').addEventListener('click',e=>{const s=e.target.closest('.sq');if(s)onSquare(+s.dataset.r,+s.dataset.c)});
 $('#hand').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)onCard(b.dataset.k)});
 $('#acts').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
-  if(k==='cancel'){U.pend=null;U.pendId=null;render()}else if(k==='end'&&ready()&&S.mode==='spree')submit('E');else if(k==='new'){leaveGame();openStart()}});
+  if(k==='demo')openGuide(U.pend);else if(k==='cancel'){U.pend=null;U.pendId=null;render()}else if(k==='end'&&ready()&&S.mode==='spree')submit('E');else if(k==='new'){leaveGame();openStart()}});
 $('#bPass').onclick=()=>{PASSING=false;render();autoPass()};
 $('#bMenu').onclick=()=>msg('menuT',online()?'menuOnline':'menuLocal',[['yesMenu',()=>{if(online()&&NET.t)NET.t.close();if(!online()||S.over)clearSave();NET={mode:'local'};openStart()},'pri'],['cancel']]);
 $('#bResign').onclick=()=>{if(!S||S.over||(online()&&(!NET.started||NET.seat==='s')))return;const s=me();msg(['resignT',{s}],'resignP',[['yesResign',()=>{PASSING=false;submit('R')},'warn'],['cancel']])};
-$('#bRules').onclick=()=>$('#ovRules').classList.add('show');$('#bRulesClose').onclick=()=>$('#ovRules').classList.remove('show');
+$('#bRules').onclick=()=>openGuide();$('#bRulesClose').onclick=()=>{$('#ovRules').classList.remove('show');stopDemos()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(annDone)annDone();else if(U.pend){U.pend=null;U.pendId=null;render()}}});
 try{$('#nMe').value=localStorage.getItem('catur-kk-name')||''}catch(e){}
 newGame();HAND={w:deal(),b:deal()};applyLang();openStart();
