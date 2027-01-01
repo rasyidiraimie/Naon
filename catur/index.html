@@ -317,7 +317,7 @@ const T={
   hostConn:'Menyambung ke pelayan…',guestOk:'Bersambung. Menunggu tuan rumah…',guestSearch:'Mencari tuan rumah…',
   hintRoom:'Kawan perlu buka pautan artifak yang sama ini (kongsi melalui butang Share di Claude) dan log masuk.',hintPeer:'Kawan perlu buka laman yang sama ini di telefon atau komputer mereka.',
   codeLen:'Kod mesti 5 aksara.',resume:a=>`Sambung semula permainan ${a.c}`+(a.o?` lawan ${a.o}`:''),noConnT:'Tak dapat sambung',
-  noConnP:'Sambungan online tidak tersedia di sini. Cuba muat semula, atau main di satu peranti.',backMenu:'Kembali ke menu',menuT:'Kembali ke menu?',
+  noConnP:'Sambungan online tidak tersedia di sini. Cuba muat semula, atau main di satu peranti.',noRoomP:'Dalam Claude, main online perlu akaun Claude. Log masuk dahulu (butang Sign in di atas), kemudian minta kawan yang kongsi permainan ini jemput e-mel anda melalui butang Share. Atau minta pautan versi laman web yang tak perlu akaun.',backMenu:'Kembali ke menu',menuT:'Kembali ke menu?',
   menuOnline:'Permainan online ini disimpan; anda boleh sambung semula dari menu.',menuLocal:'Permainan sekarang akan ditamatkan.',yesMenu:'Ya, ke menu',
   resignT:a=>`${nm(a.s)} menyerah?`,resignP:'Lawan akan menang.',yesResign:'Ya, menyerah',langBtn:'English'},
  en:{brand:'Power <span>Card Chess</span>',brandPlain:'Power Card Chess',rules:'Rules',resign:'Resign',menu:'Menu',logT:'Game log',
@@ -352,7 +352,7 @@ const T={
   hostConn:'Connecting to server…',guestOk:'Connected. Waiting for host…',guestSearch:'Looking for host…',
   hintRoom:'Your friend must open this same artifact link (share it with the Share button in Claude) and sign in.',hintPeer:'Your friend must open this same page on their phone or computer.',
   codeLen:'The code must be 5 characters.',resume:a=>`Resume game ${a.c}`+(a.o?` vs ${a.o}`:''),noConnT:'Could not connect',
-  noConnP:'Online play is not available here. Try reloading, or play on one device.',backMenu:'Back to menu',menuT:'Back to menu?',
+  noConnP:'Online play is not available here. Try reloading, or play on one device.',noRoomP:'Inside Claude, online play needs a Claude account. Sign in first (the Sign in button at the top), then ask the friend who shared this game to invite your email with the Share button. Or ask for the web page version, which needs no account.',backMenu:'Back to menu',menuT:'Back to menu?',
   menuOnline:'This online game is saved; you can resume it from the menu.',menuLocal:'The current game will end.',yesMenu:'Yes, go to menu',
   resignT:a=>`Resign as ${nm(a.s)}?`,resignP:'Your opponent will win.',yesResign:'Yes, resign',langBtn:'Bahasa Melayu'}
 };
@@ -656,13 +656,13 @@ async function startOnline(o){
   if(!NET.started)$('#ovWait').classList.add('show');
   renderNet();render();
   const onStates=list=>handleStates(list),onStatus=(ok,why)=>{NET.netOk=ok;NET.why=why;renderNet()};
-  let tr=null;
+  let tr=null,inC=false;
   try{
     if(location.search.includes('bc'))tr=bcTransport(o.code,onStates,onStatus);
-    else if(await inClaude())tr=await roomTransport(o.code,onStates,onStatus);
+    else if(inC=await inClaude())tr=await roomTransport(o.code,onStates,onStatus);
     else tr=await peerTransport(o.code,o.role==='host',onStates,onStatus);
   }catch(e){console.error(e)}
-  if(!tr){$('#ovWait').classList.remove('show');return msg('noConnT','noConnP',[['backMenu',openStart,'pri']])}
+  if(!tr){$('#ovWait').classList.remove('show');return msg('noConnT',inC?'noRoomP':'noConnP',[['backMenu',openStart,'pri']])}
   NET.t=tr;publish();save();renderNet();
   if(NET.started)pump();
 }
