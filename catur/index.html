@@ -122,7 +122,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;z-index:70;background:#120907;border:1px solid var(--brass);padding:10px 18px;border-radius:12px;font-weight:700;transition:.25s;pointer-events:none;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .pass .who{font:800 clamp(30px,6vw,46px)/1.05 Cinzel,serif;color:var(--ink);margin:6px 0 14px}
-@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}.bcol{align-items:center}.rail{width:100%}.hand{grid-template-columns:repeat(6,minmax(104px,1fr));overflow-x:auto;padding:6px 2px;scroll-snap-type:x mandatory}.card{scroll-snap-align:start}}
+@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}.bcol{align-items:center}.rail{width:100%}.hand{grid-template-columns:repeat(7,minmax(104px,1fr));overflow-x:auto;padding:6px 2px;scroll-snap-type:x mandatory}.card{scroll-snap-align:start}}
 @media (max-width:600px){.top h1{flex-basis:100%}.board{width:min(94vw,calc(100vh - 210px))}.pc .g{font-size:calc(min(94vw,calc(100vh - 210px))/8*.8)}.fld{grid-template-columns:1fr}.top .btn{padding:8px 10px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .lobby{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
@@ -290,12 +290,12 @@ en:{spree:['Tap the Killing Spree card, then tap one of your glowing pieces.','M
 const cs=k=>CARDS[k][LANG][0],cl=k=>CARDS[k][LANG][1];
 const T={
  ms:{brand:'Catur <span>Kad Kuasa</span>',brandPlain:'Catur Kad Kuasa',rules:'Peraturan',guide:'Panduan',howT:'Cara guna setiap kad',howS:'Cara guna',resign:'Menyerah',menu:'Menu',logT:'Catatan permainan',
-  intro:'Catur online 1 lawan 1 dengan 6 kad kuasa rahsia untuk setiap pemain. Makan Raja lawan untuk menang.',yourName:'Nama anda',namePh:'Nama',
+  intro:'Catur online 1 lawan 1 dengan 7 kad kuasa untuk setiap pemain. Makan Raja lawan untuk menang.',yourName:'Nama anda',namePh:'Nama',
   create:'Cipta permainan',white:'Putih',black:'Hitam',random:'Rawak',createBtn:'Cipta & dapatkan kod',joinT:'Sertai kawan',codePh:'KOD',joinBtn:'Sertai',
   localLink:'Atau main di satu peranti (gilir-gilir)',copyCode:'Salin kod',cancel:'Batal',handTo:'Serahkan peranti kepada',ready:'Saya sedia, tunjuk kad saya',
   gotIt:'Faham',promoT:'Promosi pawn',promoP:'Pilih bidak baharu',player:'Pemain',
   legend:'<span>Titik = gerakan</span><span>Bulatan merah = boleh makan</span><span>Lencana pada bidak = kesan kad aktif</span>',
-  rulesList:'<li>Gerakan catur biasa (termasuk castling, en passant dan promosi). <b>Menang dengan memakan Raja lawan.</b> "Check" hanya amaran, bukan larangan.</li><li>Setiap pemain dapat <b>6 daripada 7 kad</b>. <b>Killing Spree</b> pasti ada untuk kedua-dua pemain; 5 kad lagi rawak. Lawan tak tahu kad mana yang anda ada.</li><li>Sebelum bergerak, anda boleh gerak biasa <i>atau</i> pilih <b>satu</b> kad dan masukkan ke dalam satu bidak anda. Bidak itu <b>wajib</b> digerakkan pada giliran itu.</li><li>Setiap kad sekali guna. Kesannya hilang selepas giliran itu (kecuali Copy dan Let\'s Hit Me, yang kesannya pada giliran seterusnya).</li><li>Setiap kad yang digunakan diumumkan kepada lawan dengan animasi.</li><li>Kawasan 3×3 = 8 petak di sekeliling bidak.</li><li><b>Killing Spree hanya beri SATU gerakan tambahan.</b> Selepas bidak makan, ia boleh gerak sekali lagi sahaja (makan atau tidak), kemudian giliran tamat.</li><li>Jika tiada langsung gerakan (termasuk dengan kad), giliran anda dilangkau.</li>',
+  rulesList:'<li>Gerakan catur biasa (termasuk castling, en passant dan promosi). <b>Menang dengan memakan Raja lawan.</b> "Check" hanya amaran, bukan larangan.</li><li>Setiap pemain dapat <b>semua 7 kad</b>. <b>Setiap kad hanya boleh diguna sekali</b> sepanjang permainan. Lawan hanya nampak bilangan kad anda yang tinggal.</li><li>Sebelum bergerak, anda boleh gerak biasa <i>atau</i> pilih <b>satu</b> kad dan masukkan ke dalam satu bidak anda. Bidak itu <b>wajib</b> digerakkan pada giliran itu.</li><li>Kesan kad hilang selepas giliran itu (kecuali Copy dan Let\'s Hit Me, yang kesannya pada giliran seterusnya).</li><li>Setiap kad yang digunakan diumumkan kepada lawan dengan animasi.</li><li>Kawasan 3×3 = 8 petak di sekeliling bidak.</li><li><b>Killing Spree hanya beri SATU gerakan tambahan.</b> Selepas bidak makan, ia boleh gerak sekali lagi sahaja (makan atau tidak), kemudian giliran tamat.</li><li>Jika tiada langsung gerakan (termasuk dengan kad), giliran anda dilangkau.</li>',
   pickGlow:'Pilih bidak anda yang bersinar',pickPurple:'Pilih bidak bertanda ungu dalam kawasan 3×3',frozenNow:a=>`${pn(a.p)} ini beku giliran ini`,
   spreeOnly:'Killing Spree: hanya bidak ini boleh gerak',mustMove:'Wajib gerakkan bidak yang ada kad',noEligible:'Tiada bidak boleh guna kad ini sekarang',
   invalidLocal:'Gerakan tidak sah',invalidRemote:'Data lawan tidak sah, diabaikan',autoPass:a=>`${nm(a.s)} tiada gerakan langsung, giliran dilangkau`,
@@ -325,12 +325,12 @@ const T={
   menuOnline:'Permainan online ini disimpan; anda boleh sambung semula dari menu.',menuLocal:'Permainan sekarang akan ditamatkan.',yesMenu:'Ya, ke menu',
   resignT:a=>`${nm(a.s)} menyerah?`,resignP:'Lawan akan menang.',yesResign:'Ya, menyerah',langBtn:'English'},
  en:{brand:'Power <span>Card Chess</span>',brandPlain:'Power Card Chess',rules:'Rules',guide:'Guide',howT:'How to use each card',howS:'How to use',resign:'Resign',menu:'Menu',logT:'Game log',
-  intro:'Online 1 vs 1 chess with 6 secret power cards for each player. Capture the enemy King to win.',yourName:'Your name',namePh:'Name',
+  intro:'Online 1 vs 1 chess with 7 power cards for each player. Capture the enemy King to win.',yourName:'Your name',namePh:'Name',
   create:'Create a game',white:'White',black:'Black',random:'Random',createBtn:'Create & get code',joinT:'Join a friend',codePh:'CODE',joinBtn:'Join',
   localLink:'Or play on one device (pass and play)',copyCode:'Copy code',cancel:'Cancel',handTo:'Hand the device to',ready:'I\'m ready, show my cards',
   gotIt:'Got it',promoT:'Pawn promotion',promoP:'Choose a new piece',player:'Player',
   legend:'<span>Dot = move</span><span>Red ring = capture</span><span>Badge on a piece = active card effect</span>',
-  rulesList:'<li>Normal chess moves (including castling, en passant and promotion). <b>Win by capturing the enemy King.</b> "Check" is only a warning, not a restriction.</li><li>Each player gets <b>6 of the 7 cards</b>. <b>Killing Spree</b> is guaranteed for both players; the other 5 are random. Your opponent does not know which cards you hold.</li><li>Before moving, you can make a normal move <i>or</i> pick <b>one</b> card and put it into one of your pieces. That piece <b>must</b> move this turn.</li><li>Each card is single-use. Its effect ends after that turn (except Copy and Let\'s Hit Me, which take effect on the following turn).</li><li>Every card played is announced to the opponent with an animation.</li><li>3×3 area = the 8 squares around a piece.</li><li><b>Killing Spree gives only ONE extra move.</b> After the piece captures, it may move once more (capture or not), then the turn ends.</li><li>If you have no moves at all (cards included), your turn is skipped.</li>',
+  rulesList:'<li>Normal chess moves (including castling, en passant and promotion). <b>Win by capturing the enemy King.</b> "Check" is only a warning, not a restriction.</li><li>Each player gets <b>all 7 cards</b>. <b>Each card can be used only once</b> per game. Your opponent only sees how many cards you have left.</li><li>Before moving, you can make a normal move <i>or</i> pick <b>one</b> card and put it into one of your pieces. That piece <b>must</b> move this turn.</li><li>A card\'s effect ends after that turn (except Copy and Let\'s Hit Me, which take effect on the following turn).</li><li>Every card played is announced to the opponent with an animation.</li><li>3×3 area = the 8 squares around a piece.</li><li><b>Killing Spree gives only ONE extra move.</b> After the piece captures, it may move once more (capture or not), then the turn ends.</li><li>If you have no moves at all (cards included), your turn is skipped.</li>',
   pickGlow:'Pick one of your glowing pieces',pickPurple:'Pick a purple-marked piece in the 3×3 area',frozenNow:a=>`This ${pn(a.p)} is frozen this turn`,
   spreeOnly:'Killing Spree: only this piece can move',mustMove:'You must move the piece holding the card',noEligible:'No piece can use this card right now',
   invalidLocal:'Invalid move',invalidRemote:'Opponent sent invalid data; ignored',autoPass:a=>`${nm(a.s)} has no moves at all; turn skipped`,
@@ -382,10 +382,10 @@ const online=()=>NET.mode==='online';
 const isLocal=seat=>!online()||NET.seat===seat;
 const me=()=>online()?NET.seat:S.turn;
 const myTurn=()=>!online()||NET.seat===S.turn;
-// Killing Spree is always in the hand; the other 5 come at random from the remaining 6
-const deal=()=>{const a=ORDER.filter(k=>k!=='spree');for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return['spree',...a.slice(0,5)].sort((x,y)=>ORDER.indexOf(x)-ORDER.indexOf(y))};
+// every player holds all 7 cards; each can be played once
+const deal=()=>ORDER.slice();
 const hand=s=>HAND[s]?HAND[s].filter(k=>!S.used[s].includes(k)):null;
-const left=s=>6-S.used[s].length;
+const left=s=>7-S.used[s].length;
 
 function newGame(){
   uid=0;
@@ -500,7 +500,7 @@ async function exec(seat,a){
   if(k==='E'){if(S.mode!=='spree')return false;addLog([['spreeEnd',{s:seat}]],'sys');endTurn();return true}
   if(k==='C'){
     const[key,sq,ty]=x,rc=psq(sq);
-    if(S.mode!=='idle'||!CARDS[key]||!rc||S.used[seat].includes(key)||S.used[seat].length>=6)return false;
+    if(S.mode!=='idle'||!CARDS[key]||!rc||S.used[seat].includes(key)||S.used[seat].length>=7)return false;
     if(HAND[seat]&&!HAND[seat].includes(key))return false;
     const[r,c]=rc,p=S.board[r][c];if(!p||p.color!==seat)return false;
     if(key==='iam'){if(!/^[KQRBNP]$/.test(ty||'')||!iamTargets(r,c).some(([a,b])=>S.board[a][b].type===ty))return false}

@@ -60,7 +60,7 @@ Repo ini tidak menyertakan art hero resmi. Siapkan sendiri gambar yang kamu puny
 
 # Catur Kad Kuasa
 
-`catur/index.html`: catur online 1 lawan 1 dengan 7 jenis kad kuasa (Killing Spree, Copy, Sniper, I Am You, Immobilize, Let's Hit Me, Through Wall). Setiap pemain dapat 6 kad secara rahsia: Killing Spree pasti ada, 5 lagi rawak. Ada butang tukar bahasa (Bahasa Melayu / English). Peraturan penuh ada dalam butang **Peraturan**.
+`catur/index.html`: catur online 1 lawan 1 dengan 7 jenis kad kuasa (Killing Spree, Copy, Sniper, I Am You, Immobilize, Let's Hit Me, Through Wall). Setiap pemain dapat semua 7 kad, dan setiap kad hanya boleh diguna sekali. Ada butang tukar bahasa (Bahasa Melayu / English). Peraturan penuh ada dalam butang **Peraturan**.
 
 Main online: seorang tekan **Cipta** dan dapat kod 5 aksara, kawan tekan **Sertai** dan masukkan kod itu. Juga ada mod main di satu peranti (gilir-gilir).
 
